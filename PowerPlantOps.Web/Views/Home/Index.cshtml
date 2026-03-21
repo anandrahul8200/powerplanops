@@ -1,0 +1,187 @@
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<!-- Summary Cards Row -->
+<div class="row">
+    <div class="col-md-2">
+        <div class="panel panel-primary">
+            <div class="panel-heading"><span class="glyphicon glyphicon-fire"></span> Plants Online</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#337ab7;">@ViewBag.OnlinePlants / @ViewBag.TotalPlants</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="panel panel-success">
+            <div class="panel-heading"><span class="glyphicon glyphicon-flash"></span> Today's Output</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#5cb85c;">@(((decimal)ViewBag.TodayOutputMW).ToString("N0")) MW</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="panel panel-info">
+            <div class="panel-heading"><span class="glyphicon glyphicon-cog"></span> Equipment</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#5bc0de;">@ViewBag.TotalEquipment</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="panel panel-danger">
+            <div class="panel-heading"><span class="glyphicon glyphicon-warning-sign"></span> Critical</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#d9534f;">@ViewBag.CriticalEquipment</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="panel panel-warning">
+            <div class="panel-heading"><span class="glyphicon glyphicon-wrench"></span> Open Orders</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#f0ad4e;">@ViewBag.OpenWorkOrders</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="panel panel-danger">
+            <div class="panel-heading"><span class="glyphicon glyphicon-time"></span> Overdue</div>
+            <div class="panel-body text-center">
+                <h2 style="color:#d9534f;">@ViewBag.OverdueOrders</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-stats"></span> Generation Output (Last 24 Hours)
+                <div class="btn-group pull-right" style="margin-top:-5px;">
+                    <button class="btn btn-xs btn-default" onclick="loadChart(24)">24h</button>
+                    <button class="btn btn-xs btn-default" onclick="loadChart(48)">48h</button>
+                    <button class="btn btn-xs btn-default" onclick="loadChart(168)">7d</button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <canvas id="generationChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span class="glyphicon glyphicon-exclamation-sign"></span> Active Alerts</div>
+            <div class="panel-body" style="max-height:300px;overflow-y:auto;">
+                @if (ViewBag.Alerts != null)
+                {
+                    foreach (var equip in (IEnumerable<Equipment>)ViewBag.Alerts)
+                    {
+                        var alertClass = equip.Status == "Critical" ? "danger" : "warning";
+                        <div class="alert alert-@alertClass" style="padding:8px;margin-bottom:5px;">
+                            <strong>@equip.EquipmentName</strong> - @equip.Plant.PlantName<br />
+                            <small>Status: @equip.Status | Hours: @equip.OperatingHours</small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No active alerts</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Control Room Image -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span class="glyphicon glyphicon-eye-open"></span> Operations Center</div>
+            <div class="panel-body" style="padding:0;">
+                <img src="~/Images/powerplant-control-room.png" alt="Control Room" class="img-responsive" style="width:100%;max-height:250px;object-fit:cover;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Chart.js - generation output chart
+        // Added by intern, summer 2019. It works, don't touch it.
+        var ctx = document.getElementById('generationChart').getContext('2d');
+        var generationChart = null;
+
+        function loadChart(hours) {
+            $.ajax({
+                url: '@Url.Action("GetGenerationData", "Home")',
+                data: { hours: hours },
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    var labels = [];
+                    var outputData = [];
+                    var efficiencyData = [];
+
+                    $.each(data, function (i, item) {
+                        labels.push(new Date(parseInt(item.Date.substr(6))).toLocaleDateString());
+                        outputData.push(item.TotalMW);
+                        efficiencyData.push(item.AvgEfficiency);
+                    });
+
+                    if (generationChart) {
+                        generationChart.destroy();
+                    }
+
+                    generationChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Output (MW)',
+                                data: outputData,
+                                borderColor: '#337ab7',
+                                backgroundColor: 'rgba(51,122,183,0.1)',
+                                fill: true
+                            }, {
+                                label: 'Efficiency (%)',
+                                data: efficiencyData,
+                                borderColor: '#5cb85c',
+                                backgroundColor: 'transparent',
+                                yAxisID: 'y-axis-2'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                yAxes: [{
+                                    id: 'y-axis-1',
+                                    position: 'left',
+                                    ticks: { beginAtZero: true }
+                                }, {
+                                    id: 'y-axis-2',
+                                    position: 'right',
+                                    ticks: { beginAtZero: true, max: 100 }
+                                }]
+                            }
+                        }
+                    });
+                },
+                error: function () {
+                    // Silently fail - chart just won't load. Classic.
+                    console.log('Failed to load generation data');
+                }
+            });
+        }
+
+        // Load chart on page load
+        $(document).ready(function () {
+            loadChart(24);
+        });
+
+        // Auto-refresh every 5 minutes - operators wanted this
+        setInterval(function () { loadChart(24); }, 300000);
+    </script>
+}

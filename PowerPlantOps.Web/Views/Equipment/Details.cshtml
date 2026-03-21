@@ -1,0 +1,64 @@
+@model PowerPlantOps.Web.Models.Equipment
+@{
+    ViewBag.Title = Model.EquipmentName;
+}
+
+<h3><span class="glyphicon glyphicon-cog"></span> @Model.EquipmentName</h3>
+<p class="text-muted">@Model.Plant.PlantName | @Model.EquipmentType</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">Equipment Details</div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Serial Number</dt><dd><code>@Model.SerialNumber</code></dd>
+                    <dt>Manufacturer</dt><dd>@Model.Manufacturer</dd>
+                    <dt>Install Date</dt><dd>@Model.InstallDate.ToString("MMMM dd, yyyy")</dd>
+                    <dt>Status</dt>
+                    <dd>
+                        @{
+                            var sc = Model.Status == "Running" ? "success" : (Model.Status == "Warning" ? "warning" : (Model.Status == "Critical" ? "danger" : "default"));
+                        }
+                        <span class="label label-@sc">@Model.Status</span>
+                    </dd>
+                    <dt>Operating Hours</dt><dd>@Model.OperatingHours.ToString("N0")</dd>
+                    <dt>Last Maintenance</dt><dd>@(Model.LastMaintenanceDate != null ? Model.LastMaintenanceDate.Value.ToString("MMM dd, yyyy") : "Never")</dd>
+                    <dt>Next Maintenance</dt><dd>@(Model.NextMaintenanceDate != null ? Model.NextMaintenanceDate.Value.ToString("MMM dd, yyyy") : "Not scheduled")</dd>
+                </dl>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="alert alert-info">
+                        <strong>Notes:</strong> @Model.Notes
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">Maintenance History (Last 10)</div>
+            <table class="table table-condensed">
+                <thead>
+                    <tr><th>Work Order</th><th>Description</th><th>Status</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.RecentMaintenance != null)
+                    {
+                        foreach (var order in (IEnumerable<MaintenanceOrder>)ViewBag.RecentMaintenance)
+                        {
+                            <tr>
+                                <td><code>@order.WorkOrderNumber</code></td>
+                                <td>@order.Description</td>
+                                <td><span class="label label-default">@order.Status</span></td>
+                                <td>@order.CreatedDate.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<a href="@Url.Action("Index")" class="btn btn-default"><span class="glyphicon glyphicon-arrow-left"></span> Back to Equipment</a>

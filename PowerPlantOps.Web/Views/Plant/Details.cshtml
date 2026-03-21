@@ -1,0 +1,85 @@
+@model PowerPlantOps.Web.Models.Plant
+@{
+    ViewBag.Title = Model.PlantName;
+}
+
+<h3><span class="glyphicon glyphicon-fire"></span> @Model.PlantName</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">Plant Information</div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Location</dt><dd>@Model.Location</dd>
+                    <dt>Type</dt><dd>@Model.PlantType</dd>
+                    <dt>Capacity</dt><dd>@Model.CapacityMW.ToString("N0") MW</dd>
+                    <dt>Status</dt>
+                    <dd>
+                        @{
+                            var statusClass = Model.Status == "Online" ? "success" : (Model.Status == "Maintenance" ? "warning" : "danger");
+                        }
+                        <span class="label label-@statusClass">@Model.Status</span>
+                    </dd>
+                    <dt>Commissioned</dt><dd>@Model.CommissionedDate.ToString("MMMM dd, yyyy")</dd>
+                    <dt>Last Inspection</dt><dd>@(Model.LastInspectionDate != null ? Model.LastInspectionDate.Value.ToString("MMMM dd, yyyy") : "N/A")</dd>
+                    <dt>Plant Manager</dt><dd>@Model.PlantManager</dd>
+                    <dt>Equipment</dt><dd>@ViewBag.EquipmentCount total (@ViewBag.RunningEquipment running)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">Latest Emissions</div>
+            <div class="panel-body">
+                @if (ViewBag.LatestEmissions != null)
+                {
+                    var emissions = (EmissionsRecord)ViewBag.LatestEmissions;
+                    <dl class="dl-horizontal">
+                        <dt>Date</dt><dd>@emissions.RecordDate.ToString("MMM dd, yyyy")</dd>
+                        <dt>CO2</dt><dd>@emissions.CO2Tons.ToString("N1") tons</dd>
+                        <dt>NOx</dt><dd>@emissions.NOxLbs.ToString("N1") lbs</dd>
+                        <dt>SO2</dt><dd>@emissions.SO2Lbs.ToString("N1") lbs</dd>
+                        <dt>Compliance</dt>
+                        <dd>
+                            @{
+                                var compClass = emissions.ComplianceStatus == "Compliant" ? "success" : (emissions.ComplianceStatus == "Warning" ? "warning" : "danger");
+                            }
+                            <span class="label label-@compClass">@emissions.ComplianceStatus</span>
+                        </dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted">No emissions data available</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Equipment List -->
+<div class="panel panel-default">
+    <div class="panel-heading">Equipment at @Model.PlantName</div>
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Name</th><th>Type</th><th>Status</th><th>Operating Hours</th><th>Last Maintenance</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var equip in Model.Equipment)
+            {
+                var eqClass = equip.Status == "Running" ? "success" : (equip.Status == "Warning" ? "warning" : (equip.Status == "Critical" ? "danger" : "default"));
+                <tr>
+                    <td><a href="@Url.Action("Details", "Equipment", new { id = equip.EquipmentId })">@equip.EquipmentName</a></td>
+                    <td>@equip.EquipmentType</td>
+                    <td><span class="label label-@eqClass">@equip.Status</span></td>
+                    <td>@equip.OperatingHours.ToString("N0")</td>
+                    <td>@(equip.LastMaintenanceDate != null ? equip.LastMaintenanceDate.Value.ToString("MMM dd, yyyy") : "Never")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a href="@Url.Action("Index")" class="btn btn-default"><span class="glyphicon glyphicon-arrow-left"></span> Back to Plants</a>

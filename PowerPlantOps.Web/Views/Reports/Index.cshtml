@@ -1,0 +1,119 @@
+@{
+    ViewBag.Title = "Reports";
+}
+
+<h3><span class="glyphicon glyphicon-file"></span> Reports</h3>
+<p class="text-muted">Select a report to generate. Reports are rendered using SQL Server Reporting Services (SSRS).</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-flash"></span> Daily Generation Report
+            </div>
+            <div class="panel-body">
+                <p>Hourly generation output, efficiency metrics, and fuel consumption for all plants.</p>
+                @using (Html.BeginForm("DailyGeneration", "Reports", FormMethod.Get))
+                {
+                    <div class="form-group">
+                        <label>Report Date:</label>
+                        <input type="date" name="reportDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span class="glyphicon glyphicon-stats"></span> Generate Report
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-leaf"></span> Emissions Compliance Report
+            </div>
+            <div class="panel-body">
+                <p>Monthly emissions data with NERC/FERC compliance status for regulatory reporting.</p>
+                @using (Html.BeginForm("EmissionsCompliance", "Reports", FormMethod.Get))
+                {
+                    <div class="form-group">
+                        <label>Month:</label>
+                        <select name="month" class="form-control">
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <option value="@m" @(m == DateTime.Now.Month ? "selected" : "")>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Year:</label>
+                        <select name="year" class="form-control">
+                            @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 5; y--)
+                            {
+                                <option value="@y">@y</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">
+                        <span class="glyphicon glyphicon-leaf"></span> Generate Report
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-warning">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-wrench"></span> Maintenance History Report
+            </div>
+            <div class="panel-body">
+                <p>Work order history, costs, and equipment downtime analysis.</p>
+                <p class="text-muted"><em>This report is available on the SSRS Report Server directly.</em></p>
+                <a href="@System.Configuration.ConfigurationManager.AppSettings["ReportServerUrl"]/Pages/ReportViewer.aspx?/PowerPlantReports/MaintenanceHistory"
+                   class="btn btn-warning btn-block" target="_blank">
+                    <span class="glyphicon glyphicon-new-window"></span> Open in Report Server
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scheduled Reports Info -->
+<div class="panel panel-default">
+    <div class="panel-heading"><span class="glyphicon glyphicon-time"></span> Scheduled Reports</div>
+    <div class="panel-body">
+        <table class="table table-condensed">
+            <thead>
+                <tr><th>Report</th><th>Schedule</th><th>Recipients</th><th>Format</th><th>Last Run</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Daily Generation Summary</td>
+                    <td>Daily at 6:00 AM</td>
+                    <td>ops-team@@powergridenergy.local</td>
+                    <td>PDF</td>
+                    <td>@DateTime.Today.AddDays(-1).ToString("MMM dd, yyyy") 6:02 AM</td>
+                </tr>
+                <tr>
+                    <td>Weekly Equipment Status</td>
+                    <td>Monday at 7:00 AM</td>
+                    <td>maintenance@@powergridenergy.local</td>
+                    <td>Excel</td>
+                    <td>@DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek - 6).ToString("MMM dd, yyyy") 7:01 AM</td>
+                </tr>
+                <tr>
+                    <td>Monthly Emissions Compliance</td>
+                    <td>1st of month at 8:00 AM</td>
+                    <td>compliance@@powergridenergy.local; management@@powergridenergy.local</td>
+                    <td>PDF</td>
+                    <td>@(new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).ToString("MMM dd, yyyy") 8:03 AM</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="text-muted" style="font-size:11px;">
+            <span class="glyphicon glyphicon-info-sign"></span>
+            Scheduled reports are managed via SSRS Report Manager. Contact IT for changes to schedules or recipients.
+        </p>
+    </div>
+</div>

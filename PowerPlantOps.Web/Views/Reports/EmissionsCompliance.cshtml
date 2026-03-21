@@ -1,0 +1,31 @@
+@{
+    ViewBag.Title = "Emissions Compliance Report";
+}
+
+<h3><span class="glyphicon glyphicon-leaf"></span> Emissions Compliance Report</h3>
+<p class="text-muted">
+    Period: @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName((int)ViewBag.ReportMonth) @ViewBag.ReportYear
+</p>
+
+<div class="btn-group" style="margin-bottom:15px;">
+    <a href="@Url.Action("Index")" class="btn btn-sm btn-default">
+        <span class="glyphicon glyphicon-arrow-left"></span> Back to Reports
+    </a>
+</div>
+
+<!-- SSRS ReportViewer for Emissions -->
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <span class="glyphicon glyphicon-file"></span> Emissions Compliance - NERC/FERC Report
+        <span class="pull-right text-muted" style="font-size:11px;">Rendered by SSRS ReportViewer v15.0</span>
+    </div>
+    <div class="panel-body" id="reportViewerContainer" style="min-height:400px;">
+        <div class="text-center" style="padding:50px;">
+            <span class="glyphicon glyphicon-refresh glyphicon-spin" style="font-size:24px;"></span>
+            <p>Loading SSRS Report...</p>
+            <p class="text-muted" style="font-size:11px;">
+                Report: EmissionsCompliance.rdlc | Server: @System.Configuration.ConfigurationManager.AppSettings["ReportServerUrl"]
+            </p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - PowerPlant Ops Dashboard</title>
+    <!-- Bootstrap 3 CSS from CDN -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/Content/Site.css" />
+    <!-- Chart.js for dashboard charts - added 2019 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+</head>
+<body>
+    <!-- Navigation - Bootstrap 3 navbar -->
+    <nav class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="/">
+                    <img src="~/Images/powerplant-ops-banner.png" alt="PowerPlant Ops" style="height:30px;display:inline-block;margin-top:-5px;" />
+                    PowerPlant Ops
+                </a>
+            </div>
+            <div id="navbar" class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Home")"><span class="glyphicon glyphicon-dashboard"></span> Dashboard</a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Plant" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Plant")"><span class="glyphicon glyphicon-fire"></span> Plants</a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Equipment" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Equipment")"><span class="glyphicon glyphicon-cog"></span> Equipment</a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Maintenance" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Maintenance")"><span class="glyphicon glyphicon-wrench"></span> Maintenance</a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Reports" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Reports")"><span class="glyphicon glyphicon-file"></span> Reports</a>
+                    </li>
+                </ul>
+                <ul class="nav navbar-nav navbar-right">
+                    @if (Request.IsAuthenticated)
+                    {
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <span class="glyphicon glyphicon-user"></span>
+                                @(Session["UserFullName"] ?? User.Identity.Name) <span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a href="#">Role: @(Session["UserRole"] ?? "Unknown")</a></li>
+                                <li class="divider"></li>
+                                <li><a href="@Url.Action("Logout", "Account")">Logout</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner image on home page only -->
+    @if (ViewContext.RouteData.Values["controller"].ToString() == "Home")
+    {
+        <div class="banner-container" style="margin-top:50px;">
+            <img src="~/Images/powerplant-ops-banner.png" alt="PowerPlant Operations" class="img-responsive" style="width:100%;max-height:200px;object-fit:cover;" />
+        </div>
+    }
+
+    <div class="container-fluid" style="@(ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "margin-top:10px;" : "margin-top:60px;")">
+        <!-- Flash messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible" role="alert">
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" style="margin-top:40px;padding:20px 0;background:#222;color:#999;text-align:center;">
+        <div class="container-fluid">
+            <p>&copy; @DateTime.Now.Year PowerGrid Energy Corp - PowerPlant Operations Dashboard v2.4.1</p>
+            <p style="font-size:11px;">Internal Use Only | IT Support: ext. 4357</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script src="~/Scripts/site.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

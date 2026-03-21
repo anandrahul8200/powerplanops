@@ -1,0 +1,72 @@
+@model IEnumerable<PowerPlantOps.Web.Models.MaintenanceOrder>
+@{
+    ViewBag.Title = "Maintenance Orders";
+}
+
+<h3><span class="glyphicon glyphicon-wrench"></span> Maintenance Orders</h3>
+
+<!-- Status filter badges -->
+<div style="margin-bottom:15px;">
+    <a href="@Url.Action("Index")" class="btn btn-default btn-sm">All</a>
+    <a href="@Url.Action("Index", new { status = "Open" })" class="btn btn-warning btn-sm">
+        Open <span class="badge">@ViewBag.OpenCount</span>
+    </a>
+    <a href="@Url.Action("Index", new { status = "InProgress" })" class="btn btn-info btn-sm">
+        In Progress <span class="badge">@ViewBag.InProgressCount</span>
+    </a>
+    <a href="@Url.Action("Index", new { status = "Completed" })" class="btn btn-success btn-sm">
+        Completed <span class="badge">@ViewBag.CompletedCount</span>
+    </a>
+    <a href="@Url.Action("Create")" class="btn btn-primary btn-sm pull-right">
+        <span class="glyphicon glyphicon-plus"></span> New Work Order
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Work Order #</th>
+                <th>Equipment</th>
+                <th>Plant</th>
+                <th>Description</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Due Date</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                var priorityClass = order.Priority == "Critical" ? "danger" : (order.Priority == "High" ? "warning" : (order.Priority == "Medium" ? "info" : "default"));
+                var statusClass = order.Status == "Open" ? "warning" : (order.Status == "InProgress" ? "info" : (order.Status == "Completed" ? "success" : "default"));
+                var isOverdue = order.DueDate.HasValue && order.DueDate < DateTime.Now && order.Status != "Completed" && order.Status != "Cancelled";
+                <tr class="@(isOverdue ? "danger" : "")">
+                    <td><code>@order.WorkOrderNumber</code></td>
+                    <td>@order.Equipment.EquipmentName</td>
+                    <td>@order.Equipment.Plant.PlantName</td>
+                    <td>@order.Description</td>
+                    <td><span class="label label-@priorityClass">@order.Priority</span></td>
+                    <td><span class="label label-@statusClass">@order.Status</span></td>
+                    <td>@order.AssignedTo</td>
+                    <td>
+                        @if (order.DueDate.HasValue)
+                        {
+                            if (isOverdue)
+                            {
+                                <span class="text-danger"><strong>OVERDUE</strong> - @order.DueDate.Value.ToString("MMM dd")</span>
+                            }
+                            else
+                            {
+                                @order.DueDate.Value.ToString("MMM dd, yyyy")
+                            }
+                        }
+                    </td>
+                    <td>@(order.EstimatedCost.HasValue ? order.EstimatedCost.Value.ToString("C0") : "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

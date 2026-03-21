@@ -1,0 +1,100 @@
+/* PowerPlant Ops Dashboard - Custom Styles */
+/* Last updated: March 2020 by IT team */
+/* Don't change the navbar colors - management approved these */
+
+body {
+    padding-top: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    /* changed from #fff to #f5f5f5 per ops team request - 2019 */
+}
+
+.navbar-inverse {
+    background-color: #1a1a2e;
+    border-color: #16213e;
+}
+
+.navbar-inverse .navbar-brand {
+    color: #e94560;
+    font-weight: bold;
+}
+
+.navbar-inverse .navbar-nav > li > a {
+    color: #ccc;
+}
+
+.navbar-inverse .navbar-nav > .active > a {
+    background-color: #e94560;
+    color: #fff;
+}
+
+/* Dashboard panels */
+.panel-heading {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.panel-body h2 {
+    margin: 0;
+    font-size: 28px;
+}
+
+/* Status labels */
+.label {
+    font-size: 11px;
+    padding: 3px 8px;
+}
+
+/* Table tweaks */
+.table > thead > tr > th {
+    background-color: #1a1a2e;
+    color: #fff;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.table-hover > tbody > tr:hover {
+    background-color: #e8f4fd;
+}
+
+/* Footer */
+.footer {
+    border-top: 3px solid #e94560;
+}
+
+/* Banner */
+.banner-container {
+    border-bottom: 3px solid #e94560;
+}
+
+/* Alerts panel scrollbar */
+.panel-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+/* Spinning icon for loading */
+.glyphicon-spin {
+    -webkit-animation: spin 1s infinite linear;
+    animation: spin 1s infinite linear;
+}
+
+@-webkit-keyframes spin {
+    0% { -webkit-transform: rotate(0deg); }
+    100% { -webkit-transform: rotate(360deg); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Print styles - for when managers print the dashboard (yes, they do) */
+@media print {
+    .navbar, .footer, .btn { display: none; }
+    .panel { border: 1px solid #000; }
+}

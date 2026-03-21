@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="PowerPlantOpsDb">
+      <ConnectionProperties>
+        <DataProvider>SQL</DataProvider>
+        <ConnectString>Server=localhost;Database=PowerPlantOpsDB;Integrated Security=True</ConnectString>
+      </ConnectionProperties>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="EmissionsData">
+      <Query>
+        <DataSourceName>PowerPlantOpsDb</DataSourceName>
+        <CommandType>StoredProcedure</CommandType>
+        <CommandText>sp_GetEmissionsComplianceReport</CommandText>
+        <QueryParameters>
+          <QueryParameter Name="@Month"><Value>=Parameters!ReportMonth.Value</Value></QueryParameter>
+          <QueryParameter Name="@Year"><Value>=Parameters!ReportYear.Value</Value></QueryParameter>
+        </QueryParameters>
+      </Query>
+      <Fields>
+        <Field Name="PlantName"><DataField>PlantName</DataField></Field>
+        <Field Name="RecordDate"><DataField>RecordDate</DataField></Field>
+        <Field Name="CO2Tons"><DataField>CO2Tons</DataField></Field>
+        <Field Name="NOxLbs"><DataField>NOxLbs</DataField></Field>
+        <Field Name="SO2Lbs"><DataField>SO2Lbs</DataField></Field>
+        <Field Name="ParticulateMatterLbs"><DataField>ParticulateMatterLbs</DataField></Field>
+        <Field Name="ComplianceStatus"><DataField>ComplianceStatus</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportParameters>
+    <ReportParameter Name="ReportMonth"><DataType>Integer</DataType><Prompt>Month</Prompt></ReportParameter>
+    <ReportParameter Name="ReportYear"><DataType>Integer</DataType><Prompt>Year</Prompt></ReportParameter>
+  </ReportParameters>
+  <Body>
+    <ReportItems>
+      <Textbox Name="ReportTitle">
+        <Value>="Emissions Compliance Report - NERC/FERC"</Value>
+        <Style><FontSize>16pt</FontSize><FontWeight>Bold</FontWeight></Style>
+      </Textbox>
+    </ReportItems>
+  </Body>
+  <Page>
+    <PageWidth>11in</PageWidth>
+    <PageHeight>8.5in</PageHeight>
+  </Page>
+</Report>

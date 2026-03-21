@@ -1,0 +1,1 @@
+<%@ Application Codebehind="Global.asax.cs" Inherits="PowerPlantOps.Web.MvcApplication" Language="C#" %>

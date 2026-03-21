@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="PowerPlantOpsDb">
+      <ConnectionProperties>
+        <DataProvider>SQL</DataProvider>
+        <ConnectString>Server=localhost;Database=PowerPlantOpsDB;Integrated Security=True</ConnectString>
+      </ConnectionProperties>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="MaintenanceData">
+      <Query>
+        <DataSourceName>PowerPlantOpsDb</DataSourceName>
+        <CommandType>StoredProcedure</CommandType>
+        <CommandText>sp_GetMaintenanceHistoryReport</CommandText>
+        <QueryParameters>
+          <QueryParameter Name="@StartDate"><Value>=Parameters!StartDate.Value</Value></QueryParameter>
+          <QueryParameter Name="@EndDate"><Value>=Parameters!EndDate.Value</Value></QueryParameter>
+        </QueryParameters>
+      </Query>
+      <Fields>
+        <Field Name="WorkOrderNumber"><DataField>WorkOrderNumber</DataField></Field>
+        <Field Name="PlantName"><DataField>PlantName</DataField></Field>
+        <Field Name="EquipmentName"><DataField>EquipmentName</DataField></Field>
+        <Field Name="Description"><DataField>Description</DataField></Field>
+        <Field Name="Priority"><DataField>Priority</DataField></Field>
+        <Field Name="Status"><DataField>Status</DataField></Field>
+        <Field Name="AssignedTo"><DataField>AssignedTo</DataField></Field>
+        <Field Name="CreatedDate"><DataField>CreatedDate</DataField></Field>
+        <Field Name="CompletedDate"><DataField>CompletedDate</DataField></Field>
+        <Field Name="ActualCost"><DataField>ActualCost</DataField></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportParameters>
+    <ReportParameter Name="StartDate"><DataType>DateTime</DataType><Prompt>Start Date</Prompt></ReportParameter>
+    <ReportParameter Name="EndDate"><DataType>DateTime</DataType><Prompt>End Date</Prompt></ReportParameter>
+  </ReportParameters>
+  <Body>
+    <ReportItems>
+      <Textbox Name="ReportTitle">
+        <Value>="Maintenance History Report"</Value>
+        <Style><FontSize>16pt</FontSize><FontWeight>Bold</FontWeight></Style>
+      </Textbox>
+    </ReportItems>
+  </Body>
+  <Page>
+    <PageWidth>11in</PageWidth>
+    <PageHeight>8.5in</PageHeight>
+  </Page>
+</Report>

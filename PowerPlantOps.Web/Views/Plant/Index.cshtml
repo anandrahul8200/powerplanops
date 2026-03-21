@@ -1,0 +1,48 @@
+@model IEnumerable<PowerPlantOps.Web.Models.Plant>
+@{
+    ViewBag.Title = "Power Plants";
+}
+
+<h3><span class="glyphicon glyphicon-fire"></span> Power Plants</h3>
+
+<!-- Aerial view image -->
+<div style="margin-bottom:15px;">
+    <img src="~/Images/powerplant-aerial-view.png" alt="Power Plant Aerial View" class="img-responsive" style="width:100%;max-height:180px;object-fit:cover;border-radius:4px;" />
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Plant Name</th>
+                <th>Location</th>
+                <th>Type</th>
+                <th>Capacity (MW)</th>
+                <th>Status</th>
+                <th>Commissioned</th>
+                <th>Plant Manager</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var plant in Model)
+            {
+                var statusClass = plant.Status == "Online" ? "success" : (plant.Status == "Maintenance" ? "warning" : "danger");
+                <tr>
+                    <td><strong>@plant.PlantName</strong></td>
+                    <td>@plant.Location</td>
+                    <td>@plant.PlantType</td>
+                    <td>@plant.CapacityMW.ToString("N0")</td>
+                    <td><span class="label label-@statusClass">@plant.Status</span></td>
+                    <td>@plant.CommissionedDate.ToString("MMM yyyy")</td>
+                    <td>@plant.PlantManager</td>
+                    <td>
+                        <a href="@Url.Action("Details", "Plant", new { id = plant.PlantId })" class="btn btn-sm btn-primary">
+                            <span class="glyphicon glyphicon-eye-open"></span> View
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
