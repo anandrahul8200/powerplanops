@@ -1,24 +1,32 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
-using System.Data.SqlClient;
 using System.Linq;
-using System.Web.Mvc;
 using PowerPlantOps.Web.Models;
+using Microsoft.Data.SqlClient;
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace PowerPlantOps.Web.Controllers
 {
     public class HomeController : Controller
     {
-        // No DI - just new it up. Works fine. - Original dev, 2013
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private PowerPlantDbContext db = new PowerPlantDbContext();
+
+        public HomeController(IHttpContextAccessor httpContextAccessor)
+        {
+            _httpContextAccessor = httpContextAccessor;
+        }
 
         public ActionResult Index()
         {
             // Store user preference in session - legacy pattern
-            if (Session["LastVisited"] == null)
+            if (!_httpContextAccessor.HttpContext.Session.TryGetValue("LastVisited", out var _))
             {
-                Session["LastVisited"] = DateTime.Now;
+                _httpContextAccessor.HttpContext.Session.SetString("LastVisited", DateTime.Now.ToString());
             }
 
             // Dashboard summary data via ViewBag (should be a ViewModel but whatever)
@@ -82,7 +90,7 @@ namespace PowerPlantOps.Web.Controllers
                 .OrderBy(x => x.Date)
                 .ToList();
 
-            return Json(data, JsonRequestBehavior.AllowGet);
+            return Json(data);
         }
 
         protected override void Dispose(bool disposing)

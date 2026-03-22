@@ -1,8 +1,11 @@
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web.Mvc;
 using PowerPlantOps.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Http;
+
 
 namespace PowerPlantOps.Web.Controllers
 {
@@ -23,7 +26,7 @@ namespace PowerPlantOps.Web.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return new StatusCodeResult(StatusCodes.Status400BadRequest);
             }
 
             // Eager load everything - not great for perf but it works
@@ -35,7 +38,7 @@ namespace PowerPlantOps.Web.Controllers
 
             if (plant == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             // Shove extra data into ViewBag because refactoring to ViewModel is "on the backlog"

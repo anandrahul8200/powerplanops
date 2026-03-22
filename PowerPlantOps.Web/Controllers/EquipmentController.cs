@@ -1,8 +1,13 @@
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web.Mvc;
 using PowerPlantOps.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+using Microsoft.AspNetCore.Http;
+
 
 namespace PowerPlantOps.Web.Controllers
 {
@@ -41,7 +46,7 @@ namespace PowerPlantOps.Web.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return new StatusCodeResult(StatusCodes.Status400BadRequest);
             }
 
             var equipment = db.Equipment
@@ -51,7 +56,7 @@ namespace PowerPlantOps.Web.Controllers
 
             if (equipment == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             // Recent maintenance history

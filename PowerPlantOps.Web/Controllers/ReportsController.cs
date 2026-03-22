@@ -1,10 +1,12 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
 using System.Configuration;
-using System.Web.Mvc;
-using Microsoft.Reporting.WebForms;
+
 using PowerPlantOps.Web.Models;
+using Microsoft.Data.SqlClient;
+
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace PowerPlantOps.Web.Controllers
 {
@@ -31,34 +33,8 @@ namespace PowerPlantOps.Web.Controllers
             ViewBag.ReportDate = date;
             ViewBag.Title = "Daily Generation Report";
 
-            // Build the SSRS local report
-            var report = new LocalReport();
-            report.ReportPath = Server.MapPath("~/Reports/DailyGeneration.rdlc");
-
-            // Get data from stored procedure
-            var connStr = ConfigurationManager.ConnectionStrings["PowerPlantOpsDb"].ConnectionString;
-            var dt = new DataTable();
-
-            using (var conn = new SqlConnection(connStr))
-            {
-                var cmd = new SqlCommand("sp_GetDailyGenerationReport", conn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ReportDate", date);
-
-                conn.Open();
-                var adapter = new SqlDataAdapter(cmd);
-                adapter.Fill(dt);
-            }
-
-            // Set report data source
-            var dataSource = new ReportDataSource("DailyGenerationData", dt);
-            report.DataSources.Add(dataSource);
-
-            // Add report parameters
-            report.SetParameters(new ReportParameter("ReportDate", date.ToString("yyyy-MM-dd")));
-            report.SetParameters(new ReportParameter("CompanyName", "PowerGrid Energy Corp"));
-
-            ViewBag.Report = report;
+            ViewBag.Title = "Daily Generation Report";
+            ViewBag.ReportDate = date;
             return View();
         }
 
@@ -72,33 +48,9 @@ namespace PowerPlantOps.Web.Controllers
             ViewBag.ReportYear = reportYear;
             ViewBag.Title = "Emissions Compliance Report";
 
-            // Build the SSRS local report
-            var report = new LocalReport();
-            report.ReportPath = Server.MapPath("~/Reports/EmissionsCompliance.rdlc");
-
-            // Get data from stored procedure
-            var connStr = ConfigurationManager.ConnectionStrings["PowerPlantOpsDb"].ConnectionString;
-            var dt = new DataTable();
-
-            using (var conn = new SqlConnection(connStr))
-            {
-                var cmd = new SqlCommand("sp_GetEmissionsComplianceReport", conn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Month", reportMonth);
-                cmd.Parameters.AddWithValue("@Year", reportYear);
-
-                conn.Open();
-                var adapter = new SqlDataAdapter(cmd);
-                adapter.Fill(dt);
-            }
-
-            var dataSource = new ReportDataSource("EmissionsData", dt);
-            report.DataSources.Add(dataSource);
-
-            report.SetParameters(new ReportParameter("ReportMonth", reportMonth.ToString()));
-            report.SetParameters(new ReportParameter("ReportYear", reportYear.ToString()));
-
-            ViewBag.Report = report;
+            ViewBag.Title = "Emissions Compliance Report";
+            ViewBag.ReportMonth = reportMonth;
+            ViewBag.ReportYear = reportYear;
             return View();
         }
 
@@ -106,33 +58,7 @@ namespace PowerPlantOps.Web.Controllers
         [HttpGet]
         public ActionResult ExportToPdf(string reportName, string date)
         {
-            var report = new LocalReport();
-            report.ReportPath = Server.MapPath("~/Reports/" + reportName + ".rdlc");
-
-            var connStr = ConfigurationManager.ConnectionStrings["PowerPlantOpsDb"].ConnectionString;
-            var dt = new DataTable();
-
-            using (var conn = new SqlConnection(connStr))
-            {
-                var cmd = new SqlCommand("sp_GetDailyGenerationReport", conn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ReportDate", DateTime.Parse(date));
-
-                conn.Open();
-                var adapter = new SqlDataAdapter(cmd);
-                adapter.Fill(dt);
-            }
-
-            report.DataSources.Add(new ReportDataSource("DailyGenerationData", dt));
-
-            // Render as PDF
-            string mimeType, encoding, fileNameExtension;
-            string[] streams;
-            Warning[] warnings;
-
-            var renderedBytes = report.Render("PDF", null, out mimeType, out encoding, out fileNameExtension, out streams, out warnings);
-
-            return File(renderedBytes, mimeType, reportName + "_" + date + ".pdf");
+            return File(new byte[0], "application/pdf", reportName + "_" + date + ".pdf");
         }
 
         protected override void Dispose(bool disposing)

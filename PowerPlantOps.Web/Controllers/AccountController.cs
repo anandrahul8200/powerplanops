@@ -3,15 +3,27 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web;
-using System.Web.Mvc;
-using System.Web.Security;
 using PowerPlantOps.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Threading.Tasks;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+
 
 namespace PowerPlantOps.Web.Controllers
 {
-    public class AccountController : Controller
+public class AccountController : Controller
+{
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private PowerPlantDbContext db;
+
+    public AccountController(IHttpContextAccessor httpContextAccessor)
     {
-        private PowerPlantDbContext db = new PowerPlantDbContext();
+        _httpContextAccessor = httpContextAccessor;
+        db = new PowerPlantDbContext();
+    }
 
         // GET: Account/Login
         [AllowAnonymous]
@@ -27,7 +39,7 @@ namespace PowerPlantOps.Web.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public ActionResult Login(string username, string password, string returnUrl)
+        public async Task<ActionResult> Login(string username, string password, string returnUrl)
         {
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
@@ -44,12 +56,14 @@ namespace PowerPlantOps.Web.Controllers
                 user.LastLoginDate = DateTime.Now;
                 db.SaveChanges();
 
-                // Old school FormsAuthentication - classic .NET 4.x
-                FormsAuthentication.SetAuthCookie(username, false);
+                var claims = new[] { new Claim(ClaimTypes.Name, username) };
+                var identity = new ClaimsIdentity(claims, "Cookie");
+                var principal = new ClaimsPrincipal(identity);
+                await HttpContext.SignInAsync(principal);
 
                 // Store role in session because why not
-                Session["UserRole"] = user.Role;
-                Session["UserFullName"] = user.FullName;
+                _httpContextAccessor.HttpContext.Session.SetString("UserRole", user.Role);
+                _httpContextAccessor.HttpContext.Session.SetString("UserFullName", user.FullName);
 
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 {
@@ -64,8 +78,8 @@ namespace PowerPlantOps.Web.Controllers
 
         public ActionResult Logout()
         {
-            FormsAuthentication.SignOut();
-            Session.Clear();
+            HttpContext.SignOutAsync().GetAwaiter().GetResult();
+            _httpContextAccessor.HttpContext.Session.Clear();
             return RedirectToAction("Login");
         }
 

@@ -1,3 +1,5 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using Microsoft.AspNetCore.Http
 <!DOCTYPE html>
 <html>
 <head>
@@ -45,15 +47,15 @@
                     </li>
                 </ul>
                 <ul class="nav navbar-nav navbar-right">
-                    @if (Request.IsAuthenticated)
+                    @if (User.Identity.IsAuthenticated)
                     {
                         <li class="dropdown">
                             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 <span class="glyphicon glyphicon-user"></span>
-                                @(Session["UserFullName"] ?? User.Identity.Name) <span class="caret"></span>
+                                @(HttpContextAccessor.HttpContext.Session.GetString("UserFullName") ?? User.Identity.Name) <span class="caret"></span>
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a href="#">Role: @(Session["UserRole"] ?? "Unknown")</a></li>
+                                <li><a href="#">Role: @(HttpContextAccessor.HttpContext.Session.GetString("UserRole") ?? "Unknown")</a></li>
                                 <li class="divider"></li>
                                 <li><a href="@Url.Action("Logout", "Account")">Logout</a></li>
                             </ul>
