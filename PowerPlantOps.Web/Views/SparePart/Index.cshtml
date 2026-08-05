@@ -1,0 +1,168 @@
+@model IEnumerable<PowerPlantOps.Web.Models.Inventory.SparePart>
+@{
+    ViewBag.Title = "SparePart Management";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-list"></span> SparePart Management
+                        <a href="@Url.Action("Create")" class="btn btn-success btn-sm pull-right">
+                            <span class="glyphicon glyphicon-plus"></span> Create New
+                        </a>
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <!-- Summary Statistics -->
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-3">
+                            <div class="well well-sm text-center">
+                                <h4>@ViewBag.TotalCount</h4>
+                                <small class="text-muted">Total Records</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="well well-sm text-center">
+                                <h4>0</h4>
+                                <small class="text-muted">Active</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="well well-sm text-center">
+                                <h4>0</h4>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="well well-sm text-center">
+                                <h4>0</h4>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="well well-sm">
+                        @using (Html.BeginForm("Index", "SparePart", FormMethod.Get, new { @class = "form-inline" }))
+                        {
+                            <div class="form-group" style="margin-right: 10px;">
+                                <label for="searchTerm">Search:</label>
+                                @Html.TextBox("searchTerm", ViewBag.CurrentSearchTerm as string, new { @class = "form-control input-sm", @placeholder = "Search..." })
+                            </div>
+                            <div class="form-group" style="margin-right: 10px;">
+                                <label for="status">Status:</label>
+                                @Html.DropDownList("status", ViewBag.StatusOptions as SelectList, "All", new { @class = "form-control input-sm" })
+                            </div>
+                            <div class="form-group" style="margin-right: 10px;">
+                                <label for="plantId">Plant:</label>
+                                @Html.DropDownList("plantId", ViewBag.Plants as SelectList, "All Plants", new { @class = "form-control input-sm" })
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <span class="glyphicon glyphicon-search"></span> Filter
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-default btn-sm">
+                                <span class="glyphicon glyphicon-refresh"></span> Reset
+                            </a>
+                            <a href="@Url.Action("Export", new { plantId = ViewBag.CurrentPlantId })" class="btn btn-info btn-sm pull-right">
+                                <span class="glyphicon glyphicon-download"></span> Export CSV
+                            </a>
+                        }
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name/Title</th>
+                                    <th>Status</th>
+                                    <th>Plant</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    var index = ((int)ViewBag.CurrentPage - 1) * 20;
+                                    foreach (var item in Model)
+                                    {
+                                        index++;
+                                        <tr>
+                                            <td>@index</td>
+                                            <td><strong>Item @index</strong></td>
+                                            <td><span class="label label-primary">Active</span></td>
+                                            <td>Plant 1</td>
+                                            <td>@DateTime.Now.ToString("MMM dd, yyyy")</td>
+                                            <td>
+                                                <div class="btn-group btn-group-xs">
+                                                    <a href="@Url.Action("Details", new { id = index })" class="btn btn-info" title="View Details">
+                                                        <span class="glyphicon glyphicon-eye-open"></span>
+                                                    </a>
+                                                    <a href="@Url.Action("Edit", new { id = index })" class="btn btn-warning" title="Edit">
+                                                        <span class="glyphicon glyphicon-pencil"></span>
+                                                    </a>
+                                                    <a href="@Url.Action("Delete", new { id = index })" class="btn btn-danger" title="Delete">
+                                                        <span class="glyphicon glyphicon-trash"></span>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            <em>No records found. Click "Create New" to add one.</em>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    @if ((int)ViewBag.TotalPages > 1)
+                    {
+                        <nav aria-label="Page navigation" class="text-center">
+                            <ul class="pagination">
+                                @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+                                {
+                                    <li class="@(i == (int)ViewBag.CurrentPage ? "active" : "")">
+                                        <a href="@Url.Action("Index", new { page = i, status = ViewBag.CurrentStatus, plantId = ViewBag.CurrentPlantId, searchTerm = ViewBag.CurrentSearchTerm })">@i</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // Auto-refresh statistics every 30 seconds
+            setInterval(function () {
+                $.getJSON('@Url.Action("GetStatistics")', { plantId: '@ViewBag.CurrentPlantId' }, function (data) {
+                    // Update dashboard stats
+                    console.log('SparePart statistics refreshed:', data);
+                });
+            }, 30000);
+
+            // Confirmation for delete actions
+            $('a[title="Delete"]').on('click', function (e) {
+                if (!confirm('Are you sure you want to delete this SparePart?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+}

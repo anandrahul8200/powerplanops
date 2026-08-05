@@ -1,0 +1,412 @@
+@{
+    ViewBag.Title = "Regulatory Compliance Report";
+}
+
+<div class="container-fluid">
+    <!-- Report Header -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="page-header">
+                <h2>
+                    <span class="glyphicon glyphicon-file"></span> Regulatory Compliance Report
+                    <small class="text-muted">Generated on @DateTime.Now.ToString("MMMM dd, yyyy")</small>
+                    <div class="pull-right">
+                        <div class="btn-group">
+                            <a href="#" class="btn btn-success btn-sm" id="export-excel">
+                                <span class="glyphicon glyphicon-download"></span> Export Excel
+                            </a>
+                            <a href="#" class="btn btn-danger btn-sm" id="export-pdf">
+                                <span class="glyphicon glyphicon-print"></span> Export PDF
+                            </a>
+                            <button class="btn btn-default btn-sm" onclick="window.print();">
+                                <span class="glyphicon glyphicon-print"></span> Print
+                            </button>
+                        </div>
+                    </div>
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="well well-sm">
+                <form class="form-inline" id="report-filters">
+                    <div class="form-group" style="margin-right: 15px;">
+                        <label for="reportPlant">Plant:</label>
+                        <select id="reportPlant" class="form-control input-sm">
+                            <option value="">All Plants</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-right: 15px;">
+                        <label for="reportStartDate">From:</label>
+                        <input type="date" id="reportStartDate" class="form-control input-sm" value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="form-group" style="margin-right: 15px;">
+                        <label for="reportEndDate">To:</label>
+                        <input type="date" id="reportEndDate" class="form-control input-sm" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="form-group" style="margin-right: 15px;">
+                        <label for="reportPeriod">Group By:</label>
+                        <select id="reportPeriod" class="form-control input-sm">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="generate-report">
+                        <span class="glyphicon glyphicon-refresh"></span> Generate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Requirements Status</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Audit Schedule</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Finding Summary</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Overdue Actions</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Risk Assessment</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Penalty Exposure</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Document Status</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h4 class="text-primary">0</h4>
+                                    <small class="text-muted">Training Compliance</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+    <!-- Main Chart Section -->
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-8">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-signal"></span> Compliance Trend Analysis
+                        <div class="pull-right">
+                            <div class="btn-group btn-group-xs">
+                                <button class="btn btn-default active" data-chart="line">Line</button>
+                                <button class="btn btn-default" data-chart="bar">Bar</button>
+                                <button class="btn btn-default" data-chart="stacked">Stacked</button>
+                            </div>
+                        </div>
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="mainTrendChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-th-large"></span> Distribution
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="distributionChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="panel panel-success">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-thumbs-up"></span> Key Performance
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar progress-bar-success" style="width: 78%">78% Target Met</div>
+                    </div>
+                    <div class="progress" style="height: 25px; margin-top: 10px;">
+                        <div class="progress-bar progress-bar-info" style="width: 65%">65% Completion</div>
+                    </div>
+                    <div class="progress" style="height: 25px; margin-top: 10px;">
+                        <div class="progress-bar progress-bar-warning" style="width: 42%">42% On Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Data Table -->
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-list-alt"></span> Detailed Data
+                        <div class="pull-right">
+                            <input type="text" class="form-control input-sm" id="table-search" placeholder="Search..." style="width: 200px; display: inline-block;" />
+                        </div>
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover" id="report-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Value</th>
+                                    <th>Trend</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        <em>Click "Generate" to load report data.</em>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="active">
+                                    <th colspan="5">Totals</th>
+                                    <th>-</th>
+                                    <th>-</th>
+                                    <th>-</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Section -->
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-transfer"></span> Period Comparison
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Current Period</th>
+                                <th>Previous Period</th>
+                                <th>Change</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Count</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td><span class="text-success">0%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Completion Rate</td>
+                                <td>0%</td>
+                                <td>0%</td>
+                                <td><span class="text-success">0%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Average Score</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td><span class="text-warning">0%</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-map-marker"></span> By Plant/Location
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="byPlantChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Footer -->
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-md-12">
+            <div class="well well-sm text-muted text-center">
+                <small>
+                    Report generated by PowerPlantOps Management System | 
+                    Data as of @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") | 
+                    Classification: Internal Use Only |
+                    Page 1 of 1
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Main trend chart
+            var mainCtx = document.getElementById('mainTrendChart').getContext('2d');
+            var mainChart = new Chart(mainCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Current Year',
+                        data: [12, 19, 15, 22, 18, 25, 28, 20, 23, 17, 21, 26],
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Previous Year',
+                        data: [10, 14, 12, 18, 15, 20, 22, 17, 19, 14, 18, 22],
+                        backgroundColor: 'rgba(201, 203, 207, 0.5)',
+                        borderColor: 'rgba(201, 203, 207, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { yAxes: [{ ticks: { beginAtZero: true } }] },
+                    legend: { position: 'bottom' }
+                }
+            });
+
+            // Distribution chart
+            var distCtx = document.getElementById('distributionChart').getContext('2d');
+            new Chart(distCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Category A', 'Category B', 'Category C', 'Category D', 'Other'],
+                    datasets: [{
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: ['#337ab7', '#5cb85c', '#f0ad4e', '#d9534f', '#777777']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // By plant chart
+            var plantCtx = document.getElementById('byPlantChart').getContext('2d');
+            new Chart(plantCtx, {
+                type: 'horizontalBar',
+                data: {
+                    labels: ['Plant A', 'Plant B', 'Plant C', 'Plant D'],
+                    datasets: [{
+                        label: 'Count',
+                        data: [42, 35, 28, 18],
+                        backgroundColor: ['#337ab7', '#5cb85c', '#f0ad4e', '#d9534f']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { xAxes: [{ ticks: { beginAtZero: true } }] } }
+            });
+
+            // Generate report handler
+            $('#generate-report').click(function() {
+                var filters = {
+                    plantId: $('#reportPlant').val(),
+                    startDate: $('#reportStartDate').val(),
+                    endDate: $('#reportEndDate').val(),
+                    period: $('#reportPeriod').val()
+                };
+                console.log('Generating ComplianceReport with filters:', filters);
+                // Would call server to get report data
+            });
+
+            // Table search
+            $('#table-search').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('#report-table tbody tr').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Chart type switcher
+            $('[data-chart]').click(function() {
+                $('[data-chart]').removeClass('active');
+                $(this).addClass('active');
+                var chartType = $(this).data('chart');
+                if (chartType === 'stacked') {
+                    mainChart.config.type = 'bar';
+                    mainChart.options.scales.xAxes = [{ stacked: true }];
+                    mainChart.options.scales.yAxes = [{ stacked: true, ticks: { beginAtZero: true } }];
+                } else {
+                    mainChart.config.type = chartType;
+                    mainChart.options.scales.xAxes = [{}];
+                    mainChart.options.scales.yAxes = [{ ticks: { beginAtZero: true } }];
+                }
+                mainChart.update();
+            });
+        });
+    </script>
+}
