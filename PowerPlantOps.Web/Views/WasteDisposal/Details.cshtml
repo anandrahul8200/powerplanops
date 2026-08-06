@@ -1,0 +1,106 @@
+@model PowerPlantOps.Web.Models.Environmental.WasteDisposal
+@{
+    ViewBag.Title = "WasteDisposal Details";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-info-sign"></span> WasteDisposal Details
+                        <div class="pull-right">
+                            <a href="@Url.Action("Edit", new { id = 0 })" class="btn btn-warning btn-xs">
+                                <span class="glyphicon glyphicon-pencil"></span> Edit
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-default btn-xs">
+                                <span class="glyphicon glyphicon-arrow-left"></span> Back
+                            </a>
+                        </div>
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>General Information</h4>
+                            <dl class="dl-horizontal">
+                                <dt>Status</dt>
+                                <dd><span class="label label-primary">Active</span></dd>
+                                <dt>Plant</dt>
+                                <dd>-</dd>
+                                <dt>Created Date</dt>
+                                <dd>@DateTime.Now.ToString("MMM dd, yyyy HH:mm")</dd>
+                                <dt>Last Modified</dt>
+                                <dd>@DateTime.Now.ToString("MMM dd, yyyy HH:mm")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Additional Details</h4>
+                            <dl class="dl-horizontal">
+                                <dt>Priority</dt>
+                                <dd><span class="label label-warning">Medium</span></dd>
+                                <dt>Assigned To</dt>
+                                <dd>-</dd>
+                                <dt>Due Date</dt>
+                                <dd>-</dd>
+                                <dt>Related Records</dt>
+                                <dd>@ViewBag.RelatedRecordCount</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4>Description</h4>
+                            <div class="well well-sm">
+                                <p class="text-muted"><em>No description provided.</em></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4>Activity History</h4>
+                            <table class="table table-condensed table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                        <th>User</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@DateTime.Now.ToString("MMM dd, yyyy")</td>
+                                        <td>Created</td>
+                                        <td>System</td>
+                                        <td>Record created</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <div class="btn-group">
+                        <a href="@Url.Action("Edit", new { id = 0 })" class="btn btn-warning btn-sm">
+                            <span class="glyphicon glyphicon-pencil"></span> Edit
+                        </a>
+                        <a href="@Url.Action("Delete", new { id = 0 })" class="btn btn-danger btn-sm">
+                            <span class="glyphicon glyphicon-trash"></span> Delete
+                        </a>
+                        <a href="@Url.Action("Index")" class="btn btn-default btn-sm">
+                            <span class="glyphicon glyphicon-arrow-left"></span> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

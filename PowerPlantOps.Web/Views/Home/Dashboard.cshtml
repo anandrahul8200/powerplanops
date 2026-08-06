@@ -1,0 +1,363 @@
+@{
+    ViewBag.Title = "PowerPlantOps - Operations Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Header Row -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="page-header" style="margin-top: 0;">
+                <h2>
+                    <span class="glyphicon glyphicon-dashboard"></span> Operations Dashboard
+                    <small class="text-muted">Real-time plant performance overview</small>
+                    <div class="pull-right">
+                        <span class="label label-success">
+                            <span class="glyphicon glyphicon-signal"></span> Live
+                        </span>
+                        <span class="text-muted small" style="margin-left: 10px;">
+                            Last updated: <span id="last-updated">@DateTime.Now.ToString("HH:mm:ss")</span>
+                        </span>
+                    </div>
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-success">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-flash" style="font-size: 24px;"></span>
+                    <h3 class="text-success" id="kpi-generation">@ViewBag.TotalDailyOutput MW</h3>
+                    <small class="text-muted">Total Generation</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar progress-bar-success" style="width: 78%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-cog" style="font-size: 24px;"></span>
+                    <h3 class="text-primary" id="kpi-equipment">@ViewBag.RunningEquipment / @ViewBag.TotalEquipment</h3>
+                    <small class="text-muted">Equipment Running</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar progress-bar-info" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-warning">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-wrench" style="font-size: 24px;"></span>
+                    <h3 class="text-warning" id="kpi-maintenance">@ViewBag.OpenWorkOrders</h3>
+                    <small class="text-muted">Open Work Orders</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar progress-bar-warning" style="width: 45%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-danger">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-warning-sign" style="font-size: 24px;"></span>
+                    <h3 class="text-danger" id="kpi-incidents">@ViewBag.OpenIncidents</h3>
+                    <small class="text-muted">Open Incidents</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar progress-bar-danger" style="width: 15%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-info">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-leaf" style="font-size: 24px;"></span>
+                    <h3 class="text-info" id="kpi-emissions">@ViewBag.EmissionsStatus</h3>
+                    <small class="text-muted">Emissions Status</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar progress-bar-success" style="width: 92%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-default">
+                <div class="panel-body text-center">
+                    <span class="glyphicon glyphicon-time" style="font-size: 24px;"></span>
+                    <h3 id="kpi-safety">@ViewBag.DaysSafetyFree</h3>
+                    <small class="text-muted">Days LTI Free</small>
+                    <div class="progress" style="height: 4px; margin: 5px 0 0 0;">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-8">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-signal"></span> Generation Output (Last 30 Days)
+                        <div class="pull-right">
+                            <div class="btn-group btn-group-xs">
+                                <button class="btn btn-default" data-range="7d">7D</button>
+                                <button class="btn btn-primary active" data-range="30d">30D</button>
+                                <button class="btn btn-default" data-range="90d">90D</button>
+                                <button class="btn btn-default" data-range="1y">1Y</button>
+                            </div>
+                        </div>
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="generationChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-tint"></span> Fuel Tank Levels
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <div id="fuel-tank-levels">
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-xs-4"><small>Tank 1 (Diesel)</small></div>
+                            <div class="col-xs-8">
+                                <div class="progress" style="margin-bottom: 0; height: 20px;">
+                                    <div class="progress-bar progress-bar-success" style="width: 75%">75%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-xs-4"><small>Tank 2 (HFO)</small></div>
+                            <div class="col-xs-8">
+                                <div class="progress" style="margin-bottom: 0; height: 20px;">
+                                    <div class="progress-bar progress-bar-warning" style="width: 35%">35%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-xs-4"><small>Tank 3 (LFO)</small></div>
+                            <div class="col-xs-8">
+                                <div class="progress" style="margin-bottom: 0; height: 20px;">
+                                    <div class="progress-bar progress-bar-info" style="width: 62%">62%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-xs-4"><small>Tank 4 (Gas)</small></div>
+                            <div class="col-xs-8">
+                                <div class="progress" style="margin-bottom: 0; height: 20px;">
+                                    <div class="progress-bar progress-bar-danger" style="width: 18%">18%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-xs-4"><small>Tank 5 (Diesel)</small></div>
+                            <div class="col-xs-8">
+                                <div class="progress" style="margin-bottom: 0; height: 20px;">
+                                    <div class="progress-bar progress-bar-success" style="width: 88%">88%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Alerts & Equipment Status -->
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-6">
+            <div class="panel panel-danger">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-bell"></span> Active Alerts
+                        <span class="badge pull-right">5</span>
+                    </h4>
+                </div>
+                <div class="panel-body" style="max-height: 250px; overflow-y: auto;">
+                    <div class="alert alert-danger alert-sm" style="padding: 8px; margin-bottom: 5px;">
+                        <strong>CRITICAL:</strong> Fuel Tank 4 below minimum level (18%)
+                        <span class="pull-right small">2 min ago</span>
+                    </div>
+                    <div class="alert alert-warning alert-sm" style="padding: 8px; margin-bottom: 5px;">
+                        <strong>WARNING:</strong> Turbine #3 vibration above threshold
+                        <span class="pull-right small">15 min ago</span>
+                    </div>
+                    <div class="alert alert-warning alert-sm" style="padding: 8px; margin-bottom: 5px;">
+                        <strong>WARNING:</strong> 3 maintenance orders overdue
+                        <span class="pull-right small">1 hr ago</span>
+                    </div>
+                    <div class="alert alert-info alert-sm" style="padding: 8px; margin-bottom: 5px;">
+                        <strong>INFO:</strong> Safety permit SP-2024-042 expires in 2 hours
+                        <span class="pull-right small">1 hr ago</span>
+                    </div>
+                    <div class="alert alert-info alert-sm" style="padding: 8px; margin-bottom: 5px;">
+                        <strong>INFO:</strong> Monthly emissions report due tomorrow
+                        <span class="pull-right small">3 hr ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-th-list"></span> Equipment Status Overview
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="equipmentStatusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Quick Links -->
+    <div class="row" style="margin-top: 10px;">
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-time"></span> Recent Activity
+                    </h4>
+                </div>
+                <ul class="list-group" style="max-height: 200px; overflow-y: auto;">
+                    <li class="list-group-item">
+                        <span class="badge">5m ago</span>
+                        <span class="glyphicon glyphicon-wrench text-warning"></span> WO-2024-1234 completed
+                    </li>
+                    <li class="list-group-item">
+                        <span class="badge">12m ago</span>
+                        <span class="glyphicon glyphicon-ok text-success"></span> Safety inspection passed
+                    </li>
+                    <li class="list-group-item">
+                        <span class="badge">30m ago</span>
+                        <span class="glyphicon glyphicon-import text-info"></span> Fuel delivery received (Tank 2)
+                    </li>
+                    <li class="list-group-item">
+                        <span class="badge">1h ago</span>
+                        <span class="glyphicon glyphicon-user text-primary"></span> Shift handover completed
+                    </li>
+                    <li class="list-group-item">
+                        <span class="badge">2h ago</span>
+                        <span class="glyphicon glyphicon-warning-sign text-danger"></span> Near miss reported
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-calendar"></span> Today's Schedule
+                    </h4>
+                </div>
+                <ul class="list-group">
+                    <li class="list-group-item"><span class="label label-primary">08:00</span> Morning safety briefing</li>
+                    <li class="list-group-item"><span class="label label-warning">09:00</span> Turbine #2 inspection</li>
+                    <li class="list-group-item"><span class="label label-info">10:30</span> Fuel delivery - Tank 4</li>
+                    <li class="list-group-item"><span class="label label-success">13:00</span> Safety committee meeting</li>
+                    <li class="list-group-item"><span class="label label-default">15:00</span> Shift handover prep</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-link"></span> Quick Actions
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-xs-6" style="margin-bottom: 10px;">
+                            <a href="@Url.Action("Create", "Incident")" class="btn btn-danger btn-block btn-sm">
+                                <span class="glyphicon glyphicon-warning-sign"></span><br/>Report Incident
+                            </a>
+                        </div>
+                        <div class="col-xs-6" style="margin-bottom: 10px;">
+                            <a href="@Url.Action("Create", "Maintenance")" class="btn btn-warning btn-block btn-sm">
+                                <span class="glyphicon glyphicon-wrench"></span><br/>New Work Order
+                            </a>
+                        </div>
+                        <div class="col-xs-6" style="margin-bottom: 10px;">
+                            <a href="@Url.Action("Create", "SafetyPermit")" class="btn btn-info btn-block btn-sm">
+                                <span class="glyphicon glyphicon-file"></span><br/>Request Permit
+                            </a>
+                        </div>
+                        <div class="col-xs-6" style="margin-bottom: 10px;">
+                            <a href="@Url.Action("Index", "Reports")" class="btn btn-success btn-block btn-sm">
+                                <span class="glyphicon glyphicon-stats"></span><br/>View Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Generation chart
+            var genCtx = document.getElementById('generationChart').getContext('2d');
+            var genChart = new Chart(genCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => 'Day ' + (i + 1)),
+                    datasets: [{
+                        label: 'Generation (MW)',
+                        data: Array.from({length: 30}, () => Math.floor(Math.random() * 200) + 200),
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    scales: { yAxes: [{ ticks: { beginAtZero: false } }] }
+                }
+            });
+
+            // Equipment status chart
+            var eqCtx = document.getElementById('equipmentStatusChart').getContext('2d');
+            new Chart(eqCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Running', 'Stopped', 'Maintenance', 'Warning'],
+                    datasets: [{
+                        data: [15, 3, 4, 2],
+                        backgroundColor: ['#5cb85c', '#d9534f', '#f0ad4e', '#5bc0de']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Auto-refresh every 30 seconds
+            setInterval(function() {
+                $.getJSON('@Url.Action("GetGenerationData")', function(data) {
+                    if (data) {
+                        $('#last-updated').text(new Date().toLocaleTimeString());
+                    }
+                });
+            }, 30000);
+        });
+    </script>
+}

@@ -1,0 +1,57 @@
+@* Sidebar Navigation Partial *@
+<div class="sidebar" id="sidebar-nav">
+    <div class="sidebar-header">
+        <h4><span class="glyphicon glyphicon-flash"></span> PowerPlantOps</h4>
+        <small class="text-muted">Operations Management</small>
+    </div>
+    <ul class="nav nav-pills nav-stacked">
+        <li class="nav-section"><strong>OPERATIONS</strong></li>
+        <li class="@(ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "active" : "")">
+            <a href="@Url.Action("Index", "Home")"><span class="glyphicon glyphicon-dashboard"></span> Dashboard</a>
+        </li>
+        <li><a href="@Url.Action("Index", "Plant")"><span class="glyphicon glyphicon-tower"></span> Plants</a></li>
+        <li><a href="@Url.Action("Index", "Equipment")"><span class="glyphicon glyphicon-cog"></span> Equipment</a></li>
+        <li><a href="@Url.Action("Index", "Maintenance")"><span class="glyphicon glyphicon-wrench"></span> Maintenance</a></li>
+        <li><a href="@Url.Action("Index", "PlantSchedule")"><span class="glyphicon glyphicon-calendar"></span> Scheduling</a></li>
+
+        <li class="nav-section"><strong>SAFETY</strong></li>
+        <li><a href="@Url.Action("Index", "Incident")"><span class="glyphicon glyphicon-warning-sign"></span> Incidents</a></li>
+        <li><a href="@Url.Action("Index", "SafetyInspection")"><span class="glyphicon glyphicon-search"></span> Inspections</a></li>
+        <li><a href="@Url.Action("Index", "SafetyPermit")"><span class="glyphicon glyphicon-file"></span> Permits</a></li>
+        <li><a href="@Url.Action("Index", "SafetyAction")"><span class="glyphicon glyphicon-ok-circle"></span> Actions</a></li>
+
+        <li class="nav-section"><strong>WORKFORCE</strong></li>
+        <li><a href="@Url.Action("Index", "Employee")"><span class="glyphicon glyphicon-user"></span> Employees</a></li>
+        <li><a href="@Url.Action("Index", "Department")"><span class="glyphicon glyphicon-th-large"></span> Departments</a></li>
+        <li><a href="@Url.Action("Index", "TimeEntry")"><span class="glyphicon glyphicon-time"></span> Time Entry</a></li>
+        <li><a href="@Url.Action("Index", "LeaveRequest")"><span class="glyphicon glyphicon-plane"></span> Leave Requests</a></li>
+        <li><a href="@Url.Action("Index", "TrainingCourse")"><span class="glyphicon glyphicon-education"></span> Training</a></li>
+
+        <li class="nav-section"><strong>INVENTORY</strong></li>
+        <li><a href="@Url.Action("Index", "SparePart")"><span class="glyphicon glyphicon-th"></span> Spare Parts</a></li>
+        <li><a href="@Url.Action("Index", "Warehouse")"><span class="glyphicon glyphicon-home"></span> Warehouses</a></li>
+        <li><a href="@Url.Action("Index", "PurchaseOrder")"><span class="glyphicon glyphicon-shopping-cart"></span> Purchase Orders</a></li>
+
+        <li class="nav-section"><strong>FUEL</strong></li>
+        <li><a href="@Url.Action("Index", "FuelTank")"><span class="glyphicon glyphicon-tint"></span> Fuel Tanks</a></li>
+        <li><a href="@Url.Action("Index", "FuelDelivery")"><span class="glyphicon glyphicon-import"></span> Deliveries</a></li>
+        <li><a href="@Url.Action("Index", "FuelContract")"><span class="glyphicon glyphicon-briefcase"></span> Contracts</a></li>
+
+        <li class="nav-section"><strong>COMPLIANCE</strong></li>
+        <li><a href="@Url.Action("Index", "RegulatoryRequirement")"><span class="glyphicon glyphicon-book"></span> Requirements</a></li>
+        <li><a href="@Url.Action("Index", "ComplianceAudit")"><span class="glyphicon glyphicon-check"></span> Audits</a></li>
+        <li><a href="@Url.Action("Index", "EnvironmentalMonitor")"><span class="glyphicon glyphicon-leaf"></span> Environment</a></li>
+
+        <li class="nav-section"><strong>FINANCE</strong></li>
+        <li><a href="@Url.Action("Index", "Budget")"><span class="glyphicon glyphicon-usd"></span> Budgets</a></li>
+        <li><a href="@Url.Action("Index", "Invoice")"><span class="glyphicon glyphicon-file"></span> Invoices</a></li>
+        <li><a href="@Url.Action("Index", "Vendor")"><span class="glyphicon glyphicon-globe"></span> Vendors</a></li>
+
+        <li class="nav-section"><strong>OTHER</strong></li>
+        <li><a href="@Url.Action("Index", "Asset")"><span class="glyphicon glyphicon-hdd"></span> Assets</a></li>
+        <li><a href="@Url.Action("Index", "Document")"><span class="glyphicon glyphicon-folder-open"></span> Documents</a></li>
+        <li><a href="@Url.Action("Index", "QualityInspection")"><span class="glyphicon glyphicon-thumbs-up"></span> Quality</a></li>
+        <li><a href="@Url.Action("Index", "KPIDashboard")"><span class="glyphicon glyphicon-stats"></span> Analytics</a></li>
+        <li><a href="@Url.Action("Index", "Notification")"><span class="glyphicon glyphicon-bell"></span> Notifications</a></li>
+    </ul>
+</div>

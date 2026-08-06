@@ -1,0 +1,232 @@
+@model PowerPlantOps.Web.Models.TrainingCourse
+@{
+    ViewBag.Title = "Create TrainingCourse";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-plus"></span> Create New TrainingCourse
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    @using (Html.BeginForm("Create", "TrainingCourse", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <fieldset>
+                            <legend>
+                                <span class="glyphicon glyphicon-info-sign"></span> TrainingCourse Information
+                            </legend>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Plant <span class="text-danger">*</span></label>
+                                <div class="col-md-6">
+                                    @Html.DropDownList("PlantId", ViewBag.Plants as SelectList, "-- Select Plant --", new { @class = "form-control", required = "required" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Status <span class="text-danger">*</span></label>
+                                <div class="col-md-4">
+                                    @Html.DropDownList("Status", ViewBag.StatusOptions as SelectList, "-- Select Status --", new { @class = "form-control", required = "required" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Course Code</label>
+                                <div class="col-md-6">
+                                    @Html.TextBoxFor(m => m.CourseCode, new { @class = "form-control", @placeholder = "Enter course code..." })
+                                    @Html.ValidationMessageFor(m => m.CourseCode, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Title</label>
+                                <div class="col-md-6">
+                                    @Html.TextBoxFor(m => m.Title, new { @class = "form-control", @placeholder = "Enter title..." })
+                                    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Description</label>
+                                <div class="col-md-8">
+                                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4, @placeholder = "Enter description..." })
+                                    @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Category</label>
+                                <div class="col-md-6">
+                                    @Html.DropDownListFor(m => m.Category, ViewBag.CategoryOptions as SelectList ?? new SelectList(new[]{ "Safety","Operations","Environmental","Electrical","Instrumentation","Mechanical","Quality","Management" }), "-- Select --", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.Category, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Level</label>
+                                <div class="col-md-6">
+                                    @Html.DropDownListFor(m => m.Level, ViewBag.LevelOptions as SelectList ?? new SelectList(new[]{ "Mandatory","Required","Elective" }), "-- Select --", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.Level, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Duration Hours</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(m => m.DurationHours, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                    @Html.ValidationMessageFor(m => m.DurationHours, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Max Participants</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(m => m.MaxParticipants, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                    @Html.ValidationMessageFor(m => m.MaxParticipants, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Delivery Method</label>
+                                <div class="col-md-6">
+                                    @Html.DropDownListFor(m => m.DeliveryMethod, ViewBag.DeliveryMethodOptions as SelectList ?? new SelectList(new[]{ "Classroom","Online","Blended","On-the-Job","Workshop" }), "-- Select --", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.DeliveryMethod, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Provider</label>
+                                <div class="col-md-6">
+                                    @Html.TextBoxFor(m => m.Provider, new { @class = "form-control", @placeholder = "Enter provider..." })
+                                    @Html.ValidationMessageFor(m => m.Provider, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Cost Per Person</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(m => m.CostPerPerson, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                    @Html.ValidationMessageFor(m => m.CostPerPerson, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-md-offset-3 col-md-6">
+                                    <div class="checkbox">
+                                        <label>
+                                            @Html.CheckBoxFor(m => m.IsMandatory) Is Mandatory
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-md-offset-3 col-md-6">
+                                    <div class="checkbox">
+                                        <label>
+                                            @Html.CheckBoxFor(m => m.RecertificationRequired) Recertification Required
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Recertification Months</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(m => m.RecertificationMonths, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                    @Html.ValidationMessageFor(m => m.RecertificationMonths, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-md-3 control-label">Passing Score</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(m => m.PassingScore, new { @class = "form-control", @type = "number", @step = "0.01" })
+                                    @Html.ValidationMessageFor(m => m.PassingScore, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                        </fieldset>
+
+                        <hr />
+
+                        <div class="form-group">
+                            <div class="col-md-offset-3 col-md-6">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <span class="glyphicon glyphicon-floppy-disk"></span> Save TrainingCourse
+                                </button>
+                                <a href="@Url.Action("Index")" class="btn btn-default btn-lg">
+                                    <span class="glyphicon glyphicon-arrow-left"></span> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Help Panel -->
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-question-sign"></span> Help
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <p><strong>Required fields</strong> are marked with <span class="text-danger">*</span></p>
+                    <ul>
+                        <li>Ensure all required fields are completed before submitting.</li>
+                        <li>Select the appropriate Plant and Status for this record.</li>
+                        <li>Use the Notes field for any additional information.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('form').on('submit', function(e) {
+                var isValid = true;
+                $(this).find('[required]').each(function() {
+                    if (!$(this).val()) {
+                        $(this).closest('.form-group').addClass('has-error');
+                        isValid = false;
+                    } else {
+                        $(this).closest('.form-group').removeClass('has-error').addClass('has-success');
+                    }
+                });
+                if (!isValid) {
+                    e.preventDefault();
+                    $('html, body').animate({ scrollTop: $('.has-error').first().offset().top - 100 }, 500);
+                }
+            });
+
+            // Live validation feedback
+            $('input[required], select[required]').on('change blur', function() {
+                if ($(this).val()) {
+                    $(this).closest('.form-group').removeClass('has-error').addClass('has-success');
+                } else {
+                    $(this).closest('.form-group').removeClass('has-success').addClass('has-error');
+                }
+            });
+
+            // Numeric field formatting
+            $('input[type="number"]').on('blur', function() {
+                var val = parseFloat($(this).val());
+                if (!isNaN(val) && $(this).attr('step') === '0.01') {
+                    $(this).val(val.toFixed(2));
+                }
+            });
+        });
+    </script>
+}

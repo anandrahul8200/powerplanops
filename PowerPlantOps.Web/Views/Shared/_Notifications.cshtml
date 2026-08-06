@@ -1,0 +1,42 @@
+@* Notifications Dropdown Partial *@
+<li class="dropdown">
+    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
+        <span class="glyphicon glyphicon-bell"></span>
+        <span class="badge badge-danger" id="notification-count">0</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-right" id="notification-list" style="width: 350px; max-height: 400px; overflow-y: auto;">
+        <li class="dropdown-header">
+            <strong>Notifications</strong>
+            <a href="#" class="pull-right small" id="mark-all-read">Mark all read</a>
+        </li>
+        <li role="separator" class="divider"></li>
+        <li class="text-center text-muted" id="no-notifications">
+            <em>No new notifications</em>
+        </li>
+    </ul>
+</li>
+
+<script>
+    .ready(function() {
+        function loadNotifications() {
+            $.getJSON('@Url.Action("GetUnread", "Notification")', function(data) {
+                var count = data.length;
+                .text(count > 0 ? count : '');
+                if (count > 0) {
+                    .hide();
+                    var html = '';
+                    $.each(data, function(i, n) {
+                        html += '<li><a href="' + n.ActionUrl + '">'
+                            + '<strong>' + n.Title + '</strong><br/>'
+                            + '<small class="text-muted">' + n.TimeAgo + '</small>'
+                            + '</a></li>';
+                    });
+                    .remove();
+                    .append(html);
+                }
+            });
+        }
+        loadNotifications();
+        setInterval(loadNotifications, 60000);
+    });
+</script>

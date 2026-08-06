@@ -1,0 +1,45 @@
+@model PowerPlantOps.Web.Models.Financial.Invoice
+@{
+    ViewBag.Title = "Delete Invoice";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="panel panel-danger">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-warning-sign"></span> Confirm Deletion
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <div class="alert alert-danger">
+                        <strong>Warning!</strong> You are about to permanently delete this Invoice record.
+                        This action cannot be undone.
+                    </div>
+
+                    <h4>Invoice Details</h4>
+                    <dl class="dl-horizontal">
+                        <dt>Status</dt>
+                        <dd><span class="label label-default">-</span></dd>
+                        <dt>Created Date</dt>
+                        <dd>@DateTime.Now.ToString("MMM dd, yyyy")</dd>
+                    </dl>
+
+                    @using (Html.BeginForm("Delete", "Invoice", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-danger">
+                                <span class="glyphicon glyphicon-trash"></span> Confirm Delete
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-default">
+                                <span class="glyphicon glyphicon-arrow-left"></span> Cancel
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,311 @@
+@{
+    ViewBag.Title = "Asset Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="page-header">
+                <h2>
+                    <span class="glyphicon glyphicon-stats"></span> Asset Dashboard
+                    <small class="text-muted">Real-time overview and analytics</small>
+                    <div class="pull-right">
+                        <div class="btn-group">
+                            @Html.DropDownList("plantId", ViewBag.Plants as SelectList, "All Plants", new { @class = "form-control input-sm", @id = "dashboard-plant-filter", style = "display:inline-block; width:auto;" })
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-default btn-sm" data-period="Day">Day</button>
+                            <button type="button" class="btn btn-primary btn-sm active" data-period="Week">Week</button>
+                            <button type="button" class="btn btn-default btn-sm" data-period="Month">Month</button>
+                            <button type="button" class="btn btn-default btn-sm" data-period="Year">Year</button>
+                        </div>
+                        <a href="@Url.Action("Index")" class="btn btn-default btn-sm">
+                            <span class="glyphicon glyphicon-list"></span> View All
+                        </a>
+                    </div>
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards Row -->
+    <div class="row">
+        
+                        <div class="col-md-2">
+                            <div class="panel panel-primary">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-0">0</h3>
+                                    <small class="text-muted">Total Assets</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="panel panel-success">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-1">0</h3>
+                                    <small class="text-muted">Active</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="panel panel-info">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-2">0</h3>
+                                    <small class="text-muted">Under Maintenance</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="panel panel-warning">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-3">0</h3>
+                                    <small class="text-muted">Decommissioned</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="panel panel-danger">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-4">0</h3>
+                                    <small class="text-muted">Total Value</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="panel panel-default">
+                                <div class="panel-body text-center">
+                                    <h3 id="kpi-5">0</h3>
+                                    <small class="text-muted">Depreciation YTD</small>
+                                </div>
+                            </div>
+                        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row" style="margin-top: 15px;">
+        <div class="col-md-8">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-signal"></span> Trend Analysis
+                        <div class="pull-right">
+                            <div class="btn-group btn-group-xs">
+                                <button class="btn btn-default chart-type" data-type="line">Line</button>
+                                <button class="btn btn-default chart-type" data-type="bar">Bar</button>
+                                <button class="btn btn-default chart-type" data-type="area">Area</button>
+                            </div>
+                        </div>
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="trendChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-pie-chart"></span> Status Distribution
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <canvas id="distributionChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables Row -->
+    <div class="row" style="margin-top: 15px;">
+        <div class="col-md-6">
+            <div class="panel panel-warning">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-exclamation-sign"></span> Items Requiring Attention
+                        <span class="badge pull-right" id="attention-count">0</span>
+                    </h4>
+                </div>
+                <div class="panel-body" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-condensed table-striped" id="attention-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Due</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted"><em>Loading...</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-time"></span> Recent Activity
+                        <a href="@Url.Action("Index")" class="pull-right small">View All</a>
+                    </h4>
+                </div>
+                <div class="panel-body" style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-condensed table-striped" id="recent-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Item</th>
+                                <th>Action</th>
+                                <th>User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center text-muted"><em>Loading...</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Metrics Row -->
+    <div class="row" style="margin-top: 15px;">
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-tasks"></span> Completion Rate
+                    </h4>
+                </div>
+                <div class="panel-body text-center">
+                    <div class="progress" style="height: 30px; margin-top: 20px;">
+                        <div class="progress-bar progress-bar-success" role="progressbar" style="width: 75%;" id="completion-bar">
+                            75%
+                        </div>
+                    </div>
+                    <p class="text-muted" style="margin-top: 10px;">Overall completion rate for current period</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-transfer"></span> Month-over-Month
+                    </h4>
+                </div>
+                <div class="panel-body text-center">
+                    <h2 id="mom-change" class="text-success">
+                        <span class="glyphicon glyphicon-arrow-up"></span> +12%
+                    </h2>
+                    <p class="text-muted">Compared to previous period</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-calendar"></span> Upcoming Due
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    <ul class="list-group" id="upcoming-list" style="margin-bottom: 0;">
+                        <li class="list-group-item text-center text-muted"><em>No upcoming items</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize trend chart
+            var trendCtx = document.getElementById('trendChart').getContext('2d');
+            var trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Asset Count',
+                        data: [12, 19, 8, 15, 22, 18, 25, 14, 20, 16, 23, 28],
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { yAxes: [{ ticks: { beginAtZero: true } }] }
+                }
+            });
+
+            // Initialize distribution chart
+            var distCtx = document.getElementById('distributionChart').getContext('2d');
+            var distChart = new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Pending', 'Completed', 'Cancelled'],
+                    datasets: [{
+                        data: [45, 20, 30, 5],
+                        backgroundColor: ['#5cb85c', '#f0ad4e', '#337ab7', '#d9534f']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Period button click handler
+            $('[data-period]').click(function() {
+                $('[data-period]').removeClass('btn-primary active').addClass('btn-default');
+                $(this).removeClass('btn-default').addClass('btn-primary active');
+                var period = $(this).data('period');
+                refreshDashboard(period);
+            });
+
+            // Plant filter change handler
+            $('#dashboard-plant-filter').change(function() {
+                refreshDashboard($('[data-period].active').data('period'));
+            });
+
+            // Refresh dashboard data
+            function refreshDashboard(period) {
+                var plantId = $('#dashboard-plant-filter').val();
+                $.getJSON('@Url.Action("GetStatistics")', { plantId: plantId, period: period }, function(data) {
+                    if (data) {
+                        // Update KPI values
+                        console.log('Asset dashboard refreshed:', data);
+                    }
+                });
+            }
+
+            // Auto-refresh every 30 seconds
+            setInterval(function() {
+                refreshDashboard($('[data-period].active').data('period'));
+            }, 30000);
+
+            // Chart type switcher
+            $('.chart-type').click(function() {
+                var type = $(this).data('type');
+                trendChart.config.type = type === 'area' ? 'line' : type;
+                trendChart.data.datasets[0].fill = type === 'area';
+                trendChart.update();
+            });
+        });
+    </script>
+}
