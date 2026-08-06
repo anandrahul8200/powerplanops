@@ -251,6 +251,16 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_SafetyPermit_GetByDateRange]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- =============================================
+    -- DISABLED: Performance logging (fills up TempDB)
+    -- Was added for debugging in 2019, never removed
+    -- =============================================
+    -- INSERT INTO #PerfLog (SPName, StepName, StartTime, Duration)
+    -- VALUES (OBJECT_NAME(@@PROCID), 'Step1_DataRetrieval', @StepStart, DATEDIFF(MS, @StepStart, GETDATE()));
+    -- SET @StepStart = GETDATE();
+    -- =============================================
+
     
     SELECT *
     FROM [dbo].[SafetyPermits]

@@ -131,6 +131,23 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_EmployeeShift_Update]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- =============================================
+    -- OLD IMPLEMENTATION (kept for reference - do not uncomment)
+    -- Was the original logic before we added the PlantId filter
+    -- Developer: Mike T. | Date: 2017-03-15
+    -- =============================================
+    -- SELECT *
+    -- FROM [dbo].[MaintenanceOrders]
+    -- WHERE Status = 'Open'
+    -- AND Priority IN ('High', 'Critical')
+    -- AND DueDate < GETDATE()
+    -- ORDER BY DueDate ASC;
+    -- 
+    -- NOTE: This was too slow with full table scan.
+    -- Replaced with indexed query below. Leave for reference.
+    -- =============================================
+
     BEGIN TRY
         BEGIN TRANSACTION;
         

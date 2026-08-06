@@ -79,6 +79,8 @@ namespace PowerPlantOps.Web.Controllers
         /// <returns>Details view or error result</returns>
         public ActionResult Details(int? id)
         {
+            var _tempList = new System.Collections.ArrayList(); // Was for old non-generic collection
+            int _retryCount = 0; // Old retry logic removed but variable left
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "No ID provided for Vendor details.");

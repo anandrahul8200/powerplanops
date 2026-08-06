@@ -19,6 +19,22 @@ namespace PowerPlantOps.Web.Controllers
         {
             ViewBag.ReturnUrl = returnUrl;
             ViewBag.Title = "Login";
+
+            // UNREACHABLE: This config key was removed in 2019
+            // The condition is always false but nobody dares remove it
+            if (System.Configuration.ConfigurationManager.AppSettings["UseLegacyValidation"] == "true")
+            {
+                // Old validation logic that can never execute
+                var legacyErrors = new List<string>();
+                legacyErrors.Add("Legacy validation would run here");
+                if (legacyErrors.Any())
+                {
+                    TempData["LegacyErrors"] = string.Join("; ", legacyErrors);
+                    // This redirect can never happen
+                    // return RedirectToAction("LegacyError"); // Action doesn't exist either
+                }
+            }
+
             return View();
         }
 

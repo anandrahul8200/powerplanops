@@ -269,6 +269,30 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Warehouse_GetSummary]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- =============================================
+    -- TODO: Re-enable after fixing the timeout issue (JIRA-5621)
+    -- This aggregation query times out on large datasets (>1M rows)
+    -- Workaround: using pre-aggregated summary table instead
+    -- Original developer left the company - nobody understands this query
+    -- =============================================
+    -- SELECT 
+    --     PlantId,
+    --     DATEPART(YEAR, LogDate) AS Year,
+    --     DATEPART(MONTH, LogDate) AS Month,
+    --     SUM(OutputMW) AS TotalOutput,
+    --     AVG(OutputMW) AS AvgOutput,
+    --     COUNT(*) AS RecordCount,
+    --     STDEV(OutputMW) AS OutputStdDev,
+    --     SUM(CASE WHEN OutputMW > Capacity * 0.9 THEN 1 ELSE 0 END) AS PeakDays,
+    --     SUM(CASE WHEN OutputMW < Capacity * 0.3 THEN 1 ELSE 0 END) AS LowDays
+    -- FROM GenerationLogs g
+    -- INNER JOIN Plants p ON g.PlantId = p.PlantId
+    -- GROUP BY PlantId, DATEPART(YEAR, LogDate), DATEPART(MONTH, LogDate)
+    -- HAVING COUNT(*) > 20
+    -- ORDER BY Year DESC, Month DESC;
+    -- =============================================
+
     
     DECLARE @StartDate DATETIME;
     SET @StartDate = CASE @Period

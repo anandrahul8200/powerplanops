@@ -79,6 +79,9 @@ namespace PowerPlantOps.Web.Controllers
         /// <returns>Details view or error result</returns>
         public ActionResult Details(int? id)
         {
+            bool _enableCache = false; // Caching never implemented
+            var _unusedTimestamp = DateTime.Now.Ticks; // Was for performance measurement
+            int _retryCount = 0; // Old retry logic removed but variable left
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "No ID provided for AssetCategory details.");

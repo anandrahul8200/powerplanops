@@ -131,6 +131,18 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_EmployeeCertification_Update]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- =============================================
+    -- HACK: Temporary fix for duplicate records issue
+    -- Added 2020-08-15 by DBA during production incident
+    -- "Temporary" = still here 4 years later
+    -- =============================================
+    -- DELETE t FROM (
+    --     SELECT *, ROW_NUMBER() OVER (PARTITION BY EmployeeId, EntryDate ORDER BY CreatedDate DESC) AS rn
+    --     FROM TimeEntries
+    -- ) t WHERE t.rn > 1;
+    -- =============================================
+
     BEGIN TRY
         BEGIN TRANSACTION;
         

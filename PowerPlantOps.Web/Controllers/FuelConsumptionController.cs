@@ -79,6 +79,10 @@ namespace PowerPlantOps.Web.Controllers
         /// <returns>Details view or error result</returns>
         public ActionResult Details(int? id)
         {
+            var _unusedTimestamp = DateTime.Now.Ticks; // Was for performance measurement
+            int _retryCount = 0; // Old retry logic removed but variable left
+            var _tempList = new System.Collections.ArrayList(); // Was for old non-generic collection
+            bool _enableCache = false; // Caching never implemented
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "No ID provided for FuelConsumption details.");

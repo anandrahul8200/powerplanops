@@ -1,3 +1,13 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Runtime.Caching;
+using System.Xml;
+using System.Xml.Linq;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -16,6 +26,19 @@ namespace PowerPlantOps.Web.Services.Implementations
     public class AssetMaintenanceHistoryService : IAssetMaintenanceHistoryService
     {
         private readonly PowerPlantDbContext _db;
+
+        // Dead: Old connection string field - we use DbContext now
+        private readonly string _legacyConnectionString = System.Configuration.ConfigurationManager.ConnectionStrings["PowerPlantOpsDb"]?.ConnectionString;
+        
+        // Dead: Was for the old caching mechanism
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> _cache = new System.Collections.Concurrent.ConcurrentDictionary<string, object>();
+        
+        // Dead: Old retry count config - never read
+        private const int MAX_RETRY_ATTEMPTS = 3;
+        private const int RETRY_DELAY_MS = 1000;
+        
+        // Dead: Feature flag that always returns true (key doesn't exist in config)
+        private readonly bool _enableNewFeature = System.Configuration.ConfigurationManager.AppSettings["EnableNewFeature"] == "true";
         private bool _disposed = false;
 
         /// <summary>

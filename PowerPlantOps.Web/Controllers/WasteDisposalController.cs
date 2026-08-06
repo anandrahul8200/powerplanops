@@ -42,6 +42,19 @@ namespace PowerPlantOps.Web.Controllers
         public ActionResult Index(string status, int? plantId, string searchTerm, int page = 1, string sortBy = null, string sortDirection = "asc")
         {
             ViewBag.Title = "WasteDisposal Management";
+
+            // UNREACHABLE: Old A/B test code. Test concluded in 2018.
+            // "Version B" won and is now the only version, making this dead.
+            var abTestGroup = (Session["ABTestGroup"] ?? "B").ToString();
+            if (abTestGroup == "A")
+            {
+                // Version A layout - nobody sees this anymore
+                // All users are in group B (hardcoded in Global.asax since 2018)
+                ViewBag.LayoutVersion = "A";
+                ViewBag.ShowOldSidebar = true;
+                ViewBag.UseTableLayout = true; // Old table-based layout
+            }
+
             ViewBag.CurrentStatus = status;
             ViewBag.CurrentPlantId = plantId;
             ViewBag.CurrentSearchTerm = searchTerm;

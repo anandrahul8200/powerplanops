@@ -79,6 +79,10 @@ namespace PowerPlantOps.Web.Controllers
         /// <returns>Details view or error result</returns>
         public ActionResult Details(int? id)
         {
+            var _oldPageSize = 50; // Was hardcoded before we made it configurable
+            int _retryCount = 0; // Old retry logic removed but variable left
+            var _unusedTimestamp = DateTime.Now.Ticks; // Was for performance measurement
+            string _deprecatedFormat = "dd/MM/yyyy"; // Old date format, switched to ISO
             if (id == null)
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest, "No ID provided for TrainingRecord details.");

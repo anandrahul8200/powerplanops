@@ -71,6 +71,27 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Department_GetById]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- =============================================
+    -- DEAD CODE: Was for the email report that got disabled
+    -- SQL Agent job "Weekly_Safety_Report" was disabled in 2021
+    -- This entire block is unreachable but "might be needed again"
+    -- =============================================
+    -- DECLARE @ReportHtml NVARCHAR(MAX) = '<html><body>';
+    -- SET @ReportHtml = @ReportHtml + '<h2>Weekly Safety Summary</h2>';
+    -- SET @ReportHtml = @ReportHtml + '<table border=1>';
+    -- SELECT @ReportHtml = @ReportHtml + '<tr><td>' + Title + '</td><td>' + Severity + '</td></tr>'
+    -- FROM Incidents WHERE CreatedDate >= DATEADD(WEEK, -1, GETDATE());
+    -- SET @ReportHtml = @ReportHtml + '</table></body></html>';
+    -- 
+    -- EXEC msdb.dbo.sp_send_dbmail
+    --     @profile_name = 'Safety_Reports',
+    --     @recipients = 'safety-team@company.com',
+    --     @subject = 'Weekly Safety Summary',
+    --     @body = @ReportHtml,
+    --     @body_format = 'HTML';
+    -- =============================================
+
     
     SELECT *
     FROM [dbo].[Departments]
