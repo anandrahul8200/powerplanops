@@ -1,0 +1,321 @@
+@model PowerPlantOps.Web.Models.Safety.Incident
+@{
+    ViewBag.Title = "Incident Lifecycle - " + Model.Title;
+}
+
+<div class="container-fluid">
+    <!-- Incident Header -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-danger">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-warning-sign"></span>
+                        Incident #@Model.IncidentId: @Model.Title
+                        <div class="pull-right">
+                            <span class="label label-@(Model.Severity == "Critical" ? "danger" : Model.Severity == "High" ? "warning" : "info")">@Model.Severity</span>
+                            <span class="label label-@(Model.Status == "Open" ? "danger" : Model.Status == "Closed" ? "success" : "warning")">@Model.Status</span>
+                        </div>
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Progress Indicator -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        @{
+                            var stages = new[] { "Reported", "Under Investigation", "Root Cause Identified", "Corrective Actions", "Verification", "Closed" };
+                            var currentStage = Model.Status == "Open" ? 0 : Model.Status == "InProgress" ? 2 : Model.Status == "Closed" ? 5 : 1;
+                        }
+                        @for (int i = 0; i < stages.Length; i++)
+                        {
+                            var isCompleted = i <= currentStage;
+                            var isCurrent = i == currentStage;
+                            <div class="col-md-2 text-center">
+                                <div class="@(isCompleted ? "text-success" : "text-muted")" style="font-size: 24px;">
+                                    <span class="glyphicon @(isCompleted ? "glyphicon-ok-circle" : "glyphicon-record")"></span>
+                                </div>
+                                <small class="@(isCurrent ? "text-primary" : isCompleted ? "text-success" : "text-muted")">
+                                    <strong>@stages[i]</strong>
+                                </small>
+                                @if (i < stages.Length - 1)
+                                {
+                                    <div class="progress" style="height: 3px; margin-top: 5px;">
+                                        <div class="progress-bar progress-bar-@(isCompleted ? "success" : "default")" style="width: @(isCompleted ? "100" : "0")%"></div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content - Linked Sections -->
+    <div class="row">
+        <!-- Left Column - Incident Details -->
+        <div class="col-md-8">
+            <!-- Incident Description -->
+            <div class="panel panel-default">
+                <div class="panel-heading"><h4 class="panel-title"><span class="glyphicon glyphicon-file"></span> Incident Description</h4></div>
+                <div class="panel-body">
+                    <dl class="dl-horizontal">
+                        <dt>Date/Time</dt><dd>@Model.IncidentDate.ToString("MMM dd, yyyy HH:mm")</dd>
+                        <dt>Location</dt><dd>@Model.Location</dd>
+                        <dt>Category</dt><dd>@Model.Category</dd>
+                        <dt>Reported By</dt><dd>@(Model.ReportedBy != null ? Model.ReportedBy.FullName : "-")</dd>
+                        <dt>Equipment</dt><dd>@(Model.Equipment != null ? Model.Equipment.Name : "N/A")</dd>
+                    </dl>
+                    <hr />
+                    <h5>Description</h5>
+                    <p>@Model.Description</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <span class="glyphicon glyphicon-@(Model.IsNearMiss ? "ok text-success" : "remove text-muted")"></span> Near Miss
+                        </div>
+                        <div class="col-md-4">
+                            <span class="glyphicon glyphicon-@(Model.OshaReportable ? "ok text-danger" : "remove text-muted")"></span> OSHA Reportable
+                        </div>
+                        <div class="col-md-4">
+                            <span class="glyphicon glyphicon-@(Model.LostTimeIncident ? "ok text-danger" : "remove text-muted")"></span> Lost Time (@(Model.DaysLost ?? 0) days)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigation Section (Linked) -->
+            <div class="panel panel-info" id="investigation-panel">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-search"></span> Investigation
+                        @if (Model.InvestigationRequired && (Model.Investigations == null || !Model.Investigations.Any()))
+                        {
+                            <a href="@Url.Action("Create", "IncidentInvestigation", new { incidentId = Model.IncidentId })" class="btn btn-success btn-xs pull-right">
+                                <span class="glyphicon glyphicon-plus"></span> Start Investigation
+                            </a>
+                        }
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    @if (Model.Investigations != null && Model.Investigations.Any())
+                    {
+                        foreach (var inv in Model.Investigations)
+                        {
+                            <div class="well well-sm">
+                                <h5>@inv.Title <span class="label label-info">@inv.Status</span></h5>
+                                <p><strong>Lead:</strong> @(inv.LeadInvestigator != null ? inv.LeadInvestigator.FullName : "-") | <strong>Method:</strong> @inv.InvestigationMethod</p>
+                                @if (!string.IsNullOrEmpty(inv.RootCauseAnalysis))
+                                {
+                                    <div class="alert alert-info" style="margin-bottom: 5px;">
+                                        <strong>Root Cause:</strong> @inv.RootCauseAnalysis
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(inv.Recommendations))
+                                {
+                                    <p><strong>Recommendations:</strong> @inv.Recommendations</p>
+                                }
+                                <a href="@Url.Action("Details", "IncidentInvestigation", new { id = inv.InvestigationId })" class="btn btn-xs btn-info">View Full Investigation</a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center"><em>No investigation started yet.</em></p>
+                    }
+                </div>
+            </div>
+
+            <!-- Root Cause -->
+            <div class="panel panel-warning">
+                <div class="panel-heading"><h4 class="panel-title"><span class="glyphicon glyphicon-zoom-in"></span> Root Cause & Contributing Factors</h4></div>
+                <div class="panel-body">
+                    @if (!string.IsNullOrEmpty(Model.RootCause))
+                    {
+                        <div class="alert alert-warning"><strong>Root Cause:</strong> @Model.RootCause</div>
+                    }
+                    else
+                    {
+                        <p class="text-muted"><em>Root cause not yet determined. Complete investigation to identify.</em></p>
+                    }
+                </div>
+            </div>
+
+            <!-- Corrective Actions (Linked) -->
+            <div class="panel panel-success" id="actions-panel">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-ok-circle"></span> Corrective & Preventive Actions
+                        <a href="@Url.Action("Create", "SafetyAction", new { incidentId = Model.IncidentId })" class="btn btn-success btn-xs pull-right">
+                            <span class="glyphicon glyphicon-plus"></span> Add Action
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-body">
+                    @if (Model.SafetyActions != null && Model.SafetyActions.Any())
+                    {
+                        <table class="table table-condensed table-striped">
+                            <thead><tr><th>Action</th><th>Type</th><th>Priority</th><th>Assigned To</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var action in Model.SafetyActions)
+                                {
+                                    var isOverdue = action.DueDate < DateTime.Now && action.Status != "Completed";
+                                    <tr class="@(isOverdue ? "danger" : "")">
+                                        <td>@action.Title</td>
+                                        <td><span class="label label-default">@action.ActionType</span></td>
+                                        <td><span class="label label-@(action.Priority == "Critical" ? "danger" : action.Priority == "High" ? "warning" : "info")">@action.Priority</span></td>
+                                        <td>@(action.AssignedTo != null ? action.AssignedTo.FullName : "-")</td>
+                                        <td>
+                                            @action.DueDate.ToString("MMM dd, yyyy")
+                                            @if (isOverdue) { <span class="label label-danger">OVERDUE</span> }
+                                        </td>
+                                        <td><span class="label label-@(action.Status == "Completed" ? "success" : "warning")">@action.Status</span></td>
+                                        <td><a href="@Url.Action("Details", "SafetyAction", new { id = action.ActionId })" class="btn btn-xs btn-info"><span class="glyphicon glyphicon-eye-open"></span></a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center"><em>No corrective actions defined yet.</em></p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.PreventiveMeasures))
+                    {
+                        <hr />
+                        <h5>Preventive Measures</h5>
+                        <p>@Model.PreventiveMeasures</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Sidebar Info -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="panel panel-primary">
+                <div class="panel-heading"><h4 class="panel-title"><span class="glyphicon glyphicon-flash"></span> Actions</h4></div>
+                <div class="panel-body">
+                    @if (Model.Status != "Closed")
+                    {
+                        <a href="#" class="btn btn-warning btn-block btn-sm" data-action="escalate"><span class="glyphicon glyphicon-arrow-up"></span> Escalate</a>
+                        <a href="#" class="btn btn-info btn-block btn-sm" data-action="assign"><span class="glyphicon glyphicon-user"></span> Reassign</a>
+                        <a href="#" class="btn btn-success btn-block btn-sm" data-action="close"><span class="glyphicon glyphicon-ok"></span> Close Incident</a>
+                    }
+                    <a href="@Url.Action("Edit", new { id = Model.IncidentId })" class="btn btn-default btn-block btn-sm"><span class="glyphicon glyphicon-pencil"></span> Edit Details</a>
+                    <a href="#" class="btn btn-default btn-block btn-sm" onclick="window.print();"><span class="glyphicon glyphicon-print"></span> Print Report</a>
+                </div>
+            </div>
+
+            <!-- Witnesses (Linked) -->
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title"><span class="glyphicon glyphicon-eye-open"></span> Witnesses (@(Model.Witnesses != null ? Model.Witnesses.Count : 0))</h4>
+                </div>
+                <ul class="list-group">
+                    @if (Model.Witnesses != null && Model.Witnesses.Any())
+                    {
+                        foreach (var w in Model.Witnesses)
+                        {
+                            <li class="list-group-item">
+                                <strong>@w.WitnessName</strong>
+                                <br /><small class="text-muted">@w.Department - @w.JobTitle</small>
+                                @if (!string.IsNullOrEmpty(w.Statement))
+                                {
+                                    <br /><small><em>"@w.Statement.Substring(0, Math.Min(100, w.Statement.Length))..."</em></small>
+                                }
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted text-center"><em>No witnesses recorded</em></li>
+                    }
+                </ul>
+            </div>
+
+            <!-- Attachments (Linked) -->
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title"><span class="glyphicon glyphicon-paperclip"></span> Attachments (@(Model.Attachments != null ? Model.Attachments.Count : 0))</h4>
+                </div>
+                <ul class="list-group">
+                    @if (Model.Attachments != null && Model.Attachments.Any())
+                    {
+                        foreach (var att in Model.Attachments)
+                        {
+                            <li class="list-group-item">
+                                <span class="glyphicon glyphicon-file"></span>
+                                <a href="#">@att.FileName</a>
+                                <span class="pull-right small text-muted">@(att.FileSize / 1024) KB</span>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="list-group-item text-muted text-center"><em>No attachments</em></li>
+                    }
+                </ul>
+                <div class="panel-footer">
+                    <a href="#" class="btn btn-xs btn-default"><span class="glyphicon glyphicon-upload"></span> Upload File</a>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="panel panel-default">
+                <div class="panel-heading"><h4 class="panel-title"><span class="glyphicon glyphicon-time"></span> Activity Timeline</h4></div>
+                <div class="panel-body" style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-unstyled" style="border-left: 2px solid #337ab7; padding-left: 15px;">
+                        <li style="margin-bottom: 15px;">
+                            <span class="label label-danger">Reported</span>
+                            <br /><small class="text-muted">@Model.CreatedDate.ToString("MMM dd, yyyy HH:mm")</small>
+                            <br /><small>Incident reported by @(Model.ReportedBy != null ? Model.ReportedBy.FullName : "Unknown")</small>
+                        </li>
+                        @if (Model.Investigations != null && Model.Investigations.Any())
+                        {
+                            <li style="margin-bottom: 15px;">
+                                <span class="label label-info">Investigation Started</span>
+                                <br /><small class="text-muted">@Model.Investigations.First().StartDate.ToString("MMM dd, yyyy")</small>
+                            </li>
+                        }
+                        @if (Model.DateClosed.HasValue)
+                        {
+                            <li style="margin-bottom: 15px;">
+                                <span class="label label-success">Closed</span>
+                                <br /><small class="text-muted">@Model.DateClosed.Value.ToString("MMM dd, yyyy HH:mm")</small>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Action buttons
+            $('[data-action]').click(function(e) {
+                e.preventDefault();
+                var action = $(this).data('action');
+                if (action === 'close') {
+                    if (confirm('Are you sure you want to close this incident? All corrective actions should be completed.')) {
+                        window.location.href = '@Url.Action("Close", "Incident", new { id = Model.IncidentId })';
+                    }
+                } else if (action === 'escalate') {
+                    if (confirm('Escalate this incident to management?')) {
+                        $.post('@Url.Action("Escalate", "Incident")', { id: @Model.IncidentId }, function() {
+                            location.reload();
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+}

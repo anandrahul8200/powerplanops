@@ -1,0 +1,385 @@
+@model PowerPlantOps.Web.Models.Workforce.Employee
+@{
+    ViewBag.Title = "Employee Profile - " + Model.FirstName + " " + Model.LastName;
+}
+
+<div class="container-fluid">
+    <!-- Employee Header Card -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-1">
+                            <div class="text-center">
+                                <span class="glyphicon glyphicon-user" style="font-size: 60px; color: #337ab7;"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 style="margin-top: 0;">@Model.FirstName @Model.LastName</h3>
+                            <p class="text-muted">@Model.JobTitle</p>
+                            <p>
+                                <span class="label label-success">@Model.Status</span>
+                                <span class="label label-info">@Model.EmploymentType</span>
+                                <span class="label label-default">@Model.ShiftPattern</span>
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <dl class="dl-horizontal" style="margin-bottom: 0;">
+                                <dt>Employee #</dt><dd>@Model.EmployeeNumber</dd>
+                                <dt>Department</dt><dd>@(Model.Department != null ? Model.Department.Name : "-")</dd>
+                                <dt>Plant</dt><dd>@(Model.Plant != null ? Model.Plant.Name : "-")</dd>
+                                <dt>Hire Date</dt><dd>@Model.HireDate.ToString("MMM dd, yyyy")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-2">
+                            <dl class="dl-horizontal" style="margin-bottom: 0;">
+                                <dt>Email</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                                <dt>Phone</dt><dd>@Model.Phone</dd>
+                                <dt>Mobile</dt><dd>@Model.Mobile</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-2 text-right">
+                            <a href="@Url.Action("Edit", new { id = Model.EmployeeId })" class="btn btn-warning btn-sm">
+                                <span class="glyphicon glyphicon-pencil"></span> Edit
+                            </a>
+                            <br /><br />
+                            <small class="text-muted">Years of Service: <strong>@Model.YearsOfService</strong></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabbed Content -->
+    <div class="row">
+        <div class="col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="employee-tabs">
+                <li role="presentation" class="active">
+                    <a href="#personal" aria-controls="personal" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-user"></span> Personal Info
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#certifications" aria-controls="certifications" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-certificate"></span> Certifications
+                        <span class="badge">@Model.ActiveCertificationsCount</span>
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#training" aria-controls="training" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-education"></span> Training Records
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#timeentries" aria-controls="timeentries" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-time"></span> Time Entries
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#leave" aria-controls="leave" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-plane"></span> Leave History
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#shifts" aria-controls="shifts" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-calendar"></span> Shift Schedule
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a href="#documents" aria-controls="documents" role="tab" data-toggle="tab">
+                        <span class="glyphicon glyphicon-folder-open"></span> Documents
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content" style="padding: 20px; border: 1px solid #ddd; border-top: none;">
+                <!-- Personal Info Tab -->
+                <div role="tabpanel" class="tab-pane active" id="personal">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4><span class="glyphicon glyphicon-home"></span> Contact & Address</h4>
+                            <table class="table table-condensed">
+                                <tr><th width="40%">Address</th><td>@Model.Address</td></tr>
+                                <tr><th>City</th><td>@Model.City</td></tr>
+                                <tr><th>State</th><td>@Model.State</td></tr>
+                                <tr><th>Zip Code</th><td>@Model.ZipCode</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4><span class="glyphicon glyphicon-earphone"></span> Emergency Contact</h4>
+                            <table class="table table-condensed">
+                                <tr><th width="40%">Name</th><td>@Model.EmergencyContactName</td></tr>
+                                <tr><th>Phone</th><td>@Model.EmergencyContactPhone</td></tr>
+                                <tr><th>Relationship</th><td>@Model.EmergencyContactRelationship</td></tr>
+                            </table>
+                            <h4><span class="glyphicon glyphicon-usd"></span> Compensation</h4>
+                            <table class="table table-condensed">
+                                <tr><th width="40%">Hourly Rate</th><td>@(Model.HourlyRate.HasValue ? Model.HourlyRate.Value.ToString("C") : "-")</td></tr>
+                                <tr><th>Annual Salary</th><td>@(Model.AnnualSalary.HasValue ? Model.AnnualSalary.Value.ToString("C") : "-")</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4><span class="glyphicon glyphicon-info-sign"></span> Employment Details</h4>
+                            <table class="table table-condensed table-bordered">
+                                <tr>
+                                    <th>Supervisor</th><td>@(Model.Supervisor != null ? Model.Supervisor.FullName : "N/A")</td>
+                                    <th>Employment Type</th><td>@Model.EmploymentType</td>
+                                </tr>
+                                <tr>
+                                    <th>Hire Date</th><td>@Model.HireDate.ToString("MMM dd, yyyy")</td>
+                                    <th>Shift Pattern</th><td>@Model.ShiftPattern</td>
+                                </tr>
+                                <tr>
+                                    <th>Date of Birth</th><td>@(Model.DateOfBirth.HasValue ? Model.DateOfBirth.Value.ToString("MMM dd, yyyy") : "-")</td>
+                                    <th>Status</th><td><span class="label label-success">@Model.Status</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certifications Tab -->
+                <div role="tabpanel" class="tab-pane" id="certifications">
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-6">
+                            <h4>Active Certifications</h4>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <a href="@Url.Action("Create", "EmployeeCertification", new { employeeId = Model.EmployeeId })" class="btn btn-success btn-sm">
+                                <span class="glyphicon glyphicon-plus"></span> Add Certification
+                            </a>
+                        </div>
+                    </div>
+                    <table class="table table-striped table-bordered table-hover" id="cert-table">
+                        <thead>
+                            <tr>
+                                <th>Certification</th>
+                                <th>Issuing Authority</th>
+                                <th>Certificate #</th>
+                                <th>Issue Date</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cert-data">
+                            @if (Model.Certifications != null && Model.Certifications.Any())
+                            {
+                                foreach (var cert in Model.Certifications)
+                                {
+                                    var isExpiring = cert.ExpiryDate.HasValue && cert.ExpiryDate.Value < DateTime.Now.AddDays(30);
+                                    var isExpired = cert.ExpiryDate.HasValue && cert.ExpiryDate.Value < DateTime.Now;
+                                    <tr class="@(isExpired ? "danger" : isExpiring ? "warning" : "")">
+                                        <td><strong>@cert.CertificationName</strong></td>
+                                        <td>@cert.IssuingAuthority</td>
+                                        <td>@cert.CertificateNumber</td>
+                                        <td>@cert.IssueDate.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            @if (cert.ExpiryDate.HasValue)
+                                            {
+                                                @cert.ExpiryDate.Value.ToString("MMM dd, yyyy")
+                                                if (isExpired)
+                                                {
+                                                    <span class="label label-danger">EXPIRED</span>
+                                                }
+                                                else if (isExpiring)
+                                                {
+                                                    <span class="label label-warning">EXPIRING</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">No Expiry</span>
+                                            }
+                                        </td>
+                                        <td><span class="label label-@(cert.Status == "Active" ? "success" : "default")">@cert.Status</span></td>
+                                        <td>
+                                            <a href="#" class="btn btn-xs btn-info"><span class="glyphicon glyphicon-eye-open"></span></a>
+                                            <a href="#" class="btn btn-xs btn-warning"><span class="glyphicon glyphicon-pencil"></span></a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="7" class="text-center text-muted"><em>No certifications recorded</em></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Training Tab -->
+                <div role="tabpanel" class="tab-pane" id="training">
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-4">
+                            <div class="well well-sm text-center">
+                                <h4 class="text-success" id="training-completed">0</h4>
+                                <small>Courses Completed</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="well well-sm text-center">
+                                <h4 class="text-warning" id="training-pending">0</h4>
+                                <small>In Progress</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="well well-sm text-center">
+                                <h4 class="text-info" id="training-hours">0</h4>
+                                <small>Total Hours</small>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr><th>Course</th><th>Status</th><th>Enrolled</th><th>Completed</th><th>Score</th><th>Hours</th><th>Certificate</th></tr>
+                        </thead>
+                        <tbody id="training-data">
+                            <tr><td colspan="7" class="text-center text-muted"><em>Loading training records...</em></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Time Entries Tab -->
+                <div role="tabpanel" class="tab-pane" id="timeentries">
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-6">
+                            <h4>Time Entries - Current Period</h4>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-default" data-period="week">This Week</button>
+                                <button class="btn btn-primary active" data-period="month">This Month</button>
+                                <button class="btn btn-default" data-period="quarter">Quarter</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 10px;">
+                        <div class="col-md-3"><div class="well well-sm text-center"><h4>0</h4><small>Regular Hours</small></div></div>
+                        <div class="col-md-3"><div class="well well-sm text-center"><h4>0</h4><small>Overtime Hours</small></div></div>
+                        <div class="col-md-3"><div class="well well-sm text-center"><h4>0</h4><small>Days Worked</small></div></div>
+                        <div class="col-md-3"><div class="well well-sm text-center"><h4>0</h4><small>Pending Approval</small></div></div>
+                    </div>
+                    <table class="table table-striped table-condensed">
+                        <thead><tr><th>Date</th><th>Hours</th><th>OT</th><th>Type</th><th>Project/Task</th><th>Status</th></tr></thead>
+                        <tbody id="time-data">
+                            <tr><td colspan="6" class="text-center text-muted"><em>Loading...</em></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Leave History Tab -->
+                <div role="tabpanel" class="tab-pane" id="leave">
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-8">
+                            <h4>Leave Balance & History</h4>
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <a href="@Url.Action("Create", "LeaveRequest", new { employeeId = Model.EmployeeId })" class="btn btn-success btn-sm">
+                                <span class="glyphicon glyphicon-plus"></span> Request Leave
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-bottom: 15px;">
+                        <div class="col-md-2"><div class="panel panel-success"><div class="panel-body text-center"><h4>15</h4><small>Annual Leave</small></div></div></div>
+                        <div class="col-md-2"><div class="panel panel-info"><div class="panel-body text-center"><h4>8</h4><small>Sick Leave</small></div></div></div>
+                        <div class="col-md-2"><div class="panel panel-warning"><div class="panel-body text-center"><h4>3</h4><small>Personal</small></div></div></div>
+                        <div class="col-md-2"><div class="panel panel-default"><div class="panel-body text-center"><h4>5</h4><small>Used (YTD)</small></div></div></div>
+                        <div class="col-md-2"><div class="panel panel-primary"><div class="panel-body text-center"><h4>2</h4><small>Pending</small></div></div></div>
+                        <div class="col-md-2"><div class="panel panel-danger"><div class="panel-body text-center"><h4>0</h4><small>Rejected</small></div></div></div>
+                    </div>
+                    <table class="table table-striped table-bordered">
+                        <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead>
+                        <tbody id="leave-data">
+                            <tr><td colspan="7" class="text-center text-muted"><em>Loading...</em></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Shifts Tab -->
+                <div role="tabpanel" class="tab-pane" id="shifts">
+                    <h4>Shift Schedule - Next 14 Days</h4>
+                    <table class="table table-bordered table-condensed">
+                        <thead>
+                            <tr><th>Date</th><th>Day</th><th>Shift</th><th>Start</th><th>End</th><th>Area</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="shift-data">
+                            <tr><td colspan="7" class="text-center text-muted"><em>Loading schedule...</em></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Documents Tab -->
+                <div role="tabpanel" class="tab-pane" id="documents">
+                    <h4>Employee Documents</h4>
+                    <table class="table table-striped">
+                        <thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Size</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr><td>Employment Contract</td><td>Contract</td><td>@Model.HireDate.ToString("MMM yyyy")</td><td>245 KB</td><td><a href="#" class="btn btn-xs btn-info"><span class="glyphicon glyphicon-download"></span></a></td></tr>
+                            <tr><td>ID Document</td><td>Identity</td><td>@Model.HireDate.ToString("MMM yyyy")</td><td>180 KB</td><td><a href="#" class="btn btn-xs btn-info"><span class="glyphicon glyphicon-download"></span></a></td></tr>
+                            <tr><td>Safety Induction Certificate</td><td>Certificate</td><td>@Model.HireDate.AddDays(7).ToString("MMM yyyy")</td><td>120 KB</td><td><a href="#" class="btn btn-xs btn-info"><span class="glyphicon glyphicon-download"></span></a></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Load tab data via AJAX when tabs are clicked
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+                var target = $(e.target).attr('href');
+                loadTabData(target);
+            });
+
+            function loadTabData(tab) {
+                var employeeId = @Model.EmployeeId;
+                switch(tab) {
+                    case '#training':
+                        $.getJSON('@Url.Action("GetTrainingRecords", "Employee")/' + employeeId, function(data) {
+                            // Populate training table
+                        });
+                        break;
+                    case '#timeentries':
+                        $.getJSON('@Url.Action("GetTimeEntries", "Employee")/' + employeeId, function(data) {
+                            // Populate time entries
+                        });
+                        break;
+                    case '#leave':
+                        $.getJSON('@Url.Action("GetLeaveHistory", "Employee")/' + employeeId, function(data) {
+                            // Populate leave history
+                        });
+                        break;
+                    case '#shifts':
+                        $.getJSON('@Url.Action("GetShiftSchedule", "Employee")/' + employeeId, function(data) {
+                            // Populate shift schedule
+                        });
+                        break;
+                }
+            }
+
+            // Time period buttons
+            $('[data-period]').click(function() {
+                $('[data-period]').removeClass('btn-primary active').addClass('btn-default');
+                $(this).removeClass('btn-default').addClass('btn-primary active');
+                loadTabData('#timeentries');
+            });
+
+            // Hash-based tab navigation
+            var hash = window.location.hash;
+            if (hash) {
+                $('a[href="' + hash + '"]').tab('show');
+            }
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+                window.location.hash = e.target.hash;
+            });
+        });
+    </script>
+}

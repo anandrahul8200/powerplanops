@@ -1,0 +1,235 @@
+@model PowerPlantOps.Web.Models.Plant
+@{
+    ViewBag.Title = "Plant Overview - " + Model.Name;
+}
+
+<div class="container-fluid">
+    <!-- Plant Header -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-@(Model.Status == "Online" ? "success" : Model.Status == "Offline" ? "danger" : "warning")">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h3 style="margin: 0;"><span class="glyphicon glyphicon-tower"></span> @Model.Name</h3>
+                            <small>@Model.Location</small>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h4 style="margin: 0;">@Model.Status</h4>
+                            <small>Status</small>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h4 style="margin: 0;">@Model.Capacity MW</h4>
+                            <small>Capacity</small>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h4 style="margin: 0;">@(Model.Equipment != null ? Model.Equipment.Count : 0)</h4>
+                            <small>Equipment Units</small>
+                        </div>
+                        <div class="col-md-2 text-right">
+                            <a href="@Url.Action("Edit", new { id = Model.PlantId })" class="btn btn-default btn-sm">
+                                <span class="glyphicon glyphicon-pencil"></span> Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master-Detail: Equipment List (Master) with Details Panel -->
+    <div class="row">
+        <!-- Master: Equipment List -->
+        <div class="col-md-5">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4 class="panel-title">
+                        <span class="glyphicon glyphicon-cog"></span> Equipment (@(Model.Equipment != null ? Model.Equipment.Count : 0))
+                        <input type="text" class="form-control input-sm pull-right" id="equipment-search" placeholder="Search..." style="width: 150px;" />
+                    </h4>
+                </div>
+                <div class="list-group" id="equipment-list" style="max-height: 600px; overflow-y: auto;">
+                    @if (Model.Equipment != null)
+                    {
+                        foreach (var eq in Model.Equipment)
+                        {
+                            var statusColor = eq.Status == "Running" ? "success" : eq.Status == "Stopped" ? "danger" : eq.Status == "Warning" ? "warning" : "info";
+                            <a href="#" class="list-group-item equipment-item" data-equipment-id="@eq.EquipmentId">
+                                <div class="row">
+                                    <div class="col-xs-8">
+                                        <h5 class="list-group-item-heading">@eq.Name</h5>
+                                        <p class="list-group-item-text text-muted">
+                                            <small>@eq.Type | SN: @eq.SerialNumber</small>
+                                        </p>
+                                    </div>
+                                    <div class="col-xs-4 text-right">
+                                        <span class="label label-@statusColor">@eq.Status</span>
+                                        <br /><small class="text-muted">@(eq.Capacity) MW</small>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail: Selected Equipment -->
+        <div class="col-md-7">
+            <div class="panel panel-info" id="equipment-detail-panel">
+                <div class="panel-heading">
+                    <h4 class="panel-title" id="detail-title">
+                        <span class="glyphicon glyphicon-info-sign"></span> Select Equipment to View Details
+                    </h4>
+                </div>
+                <div class="panel-body" id="equipment-detail-body">
+                    <div class="text-center text-muted" style="padding: 40px;" id="no-selection">
+                        <span class="glyphicon glyphicon-hand-left" style="font-size: 48px;"></span>
+                        <h4>Select Equipment from the List</h4>
+                        <p>Click on an equipment item to view its details, maintenance history, and linked records.</p>
+                    </div>
+
+                    <div id="equipment-details" style="display: none;">
+                        <!-- Equipment Info -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="dl-horizontal">
+                                    <dt>Name</dt><dd id="eq-name">-</dd>
+                                    <dt>Type</dt><dd id="eq-type">-</dd>
+                                    <dt>Serial #</dt><dd id="eq-serial">-</dd>
+                                    <dt>Capacity</dt><dd id="eq-capacity">-</dd>
+                                    <dt>Status</dt><dd id="eq-status">-</dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="dl-horizontal">
+                                    <dt>Installed</dt><dd id="eq-installed">-</dd>
+                                    <dt>Last Maint.</dt><dd id="eq-lastmaint">-</dd>
+                                    <dt>Open WOs</dt><dd id="eq-openwo">-</dd>
+                                    <dt>MTBF</dt><dd id="eq-mtbf">-</dd>
+                                    <dt>Running Hrs</dt><dd id="eq-hours">-</dd>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Sub-tabs for linked data -->
+                        <ul class="nav nav-pills nav-sm" id="detail-tabs">
+                            <li class="active"><a href="#eq-maintenance" data-toggle="tab">Maintenance Orders</a></li>
+                            <li><a href="#eq-history" data-toggle="tab">History</a></li>
+                            <li><a href="#eq-parts" data-toggle="tab">Parts Used</a></li>
+                            <li><a href="#eq-readings" data-toggle="tab">Readings</a></li>
+                        </ul>
+
+                        <div class="tab-content" style="padding-top: 15px;">
+                            <!-- Maintenance Orders Tab -->
+                            <div class="tab-pane active" id="eq-maintenance">
+                                <table class="table table-condensed table-striped" id="eq-maintenance-table">
+                                    <thead><tr><th>WO#</th><th>Description</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <tr><td colspan="5" class="text-muted text-center"><em>Loading...</em></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- History Tab -->
+                            <div class="tab-pane" id="eq-history">
+                                <table class="table table-condensed table-striped">
+                                    <thead><tr><th>Date</th><th>Event</th><th>Details</th><th>By</th></tr></thead>
+                                    <tbody id="eq-history-data">
+                                        <tr><td colspan="4" class="text-muted text-center"><em>Loading...</em></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Parts Tab -->
+                            <div class="tab-pane" id="eq-parts">
+                                <table class="table table-condensed table-striped">
+                                    <thead><tr><th>Part #</th><th>Name</th><th>Qty Used</th><th>Last Used</th><th>Cost</th></tr></thead>
+                                    <tbody id="eq-parts-data">
+                                        <tr><td colspan="5" class="text-muted text-center"><em>Loading...</em></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Readings Tab -->
+                            <div class="tab-pane" id="eq-readings">
+                                <canvas id="eq-readings-chart" height="150"></canvas>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="btn-group">
+                            <a href="#" id="btn-edit-equipment" class="btn btn-warning btn-sm"><span class="glyphicon glyphicon-pencil"></span> Edit</a>
+                            <a href="#" id="btn-new-wo" class="btn btn-primary btn-sm"><span class="glyphicon glyphicon-wrench"></span> New Work Order</a>
+                            <a href="#" id="btn-equipment-details" class="btn btn-info btn-sm"><span class="glyphicon glyphicon-new-window"></span> Full Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Equipment item click - master-detail pattern
+            $('.equipment-item').click(function(e) {
+                e.preventDefault();
+                $('.equipment-item').removeClass('active');
+                $(this).addClass('active');
+
+                var equipmentId = $(this).data('equipment-id');
+                loadEquipmentDetails(equipmentId);
+            });
+
+            function loadEquipmentDetails(id) {
+                $('#no-selection').hide();
+                $('#equipment-details').show();
+                $('#detail-title').html('<span class="glyphicon glyphicon-cog"></span> Equipment Details');
+
+                // Load via AJAX
+                $.getJSON('@Url.Action("GetEquipmentDetail", "Equipment")/' + id, function(data) {
+                    if (data) {
+                        $('#eq-name').text(data.Name);
+                        $('#eq-type').text(data.Type);
+                        $('#eq-serial').text(data.SerialNumber);
+                        $('#eq-capacity').text(data.Capacity + ' MW');
+                        $('#eq-status').html('<span class="label label-success">' + data.Status + '</span>');
+                        $('#eq-installed').text(data.InstalledDate || '-');
+                        $('#eq-lastmaint').text(data.LastMaintenanceDate || '-');
+
+                        // Update action buttons
+                        $('#btn-edit-equipment').attr('href', '/Equipment/Edit/' + id);
+                        $('#btn-new-wo').attr('href', '/Maintenance/Create?equipmentId=' + id);
+                        $('#btn-equipment-details').attr('href', '/Equipment/Details/' + id);
+                    }
+                });
+
+                // Load maintenance orders
+                $.getJSON('@Url.Action("GetMaintenanceOrders", "Equipment")/' + id, function(data) {
+                    var tbody = $('#eq-maintenance-table tbody');
+                    tbody.empty();
+                    if (data && data.length > 0) {
+                        $.each(data, function(i, wo) {
+                            tbody.append('<tr><td>' + wo.OrderId + '</td><td>' + wo.Description + '</td><td><span class="label label-warning">' + wo.Priority + '</span></td><td>' + wo.DueDate + '</td><td><span class="label label-info">' + wo.Status + '</span></td></tr>');
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="5" class="text-muted text-center"><em>No maintenance orders</em></td></tr>');
+                    }
+                });
+            }
+
+            // Equipment search/filter
+            $('#equipment-search').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.equipment-item').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}

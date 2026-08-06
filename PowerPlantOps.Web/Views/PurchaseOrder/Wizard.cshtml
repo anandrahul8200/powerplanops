@@ -1,0 +1,406 @@
+@{
+    ViewBag.Title = "Create Purchase Order - Wizard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-shopping-cart"></span> Create Purchase Order
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <!-- Wizard Steps Indicator -->
+                    <div class="row" style="margin-bottom: 30px;">
+                        <div class="col-md-12">
+                            <div class="wizard-steps">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="wizard-step active" id="step-indicator-1">
+                                            <div class="wizard-circle"><span>1</span></div>
+                                            <p><strong>Vendor Selection</strong></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="wizard-step" id="step-indicator-2">
+                                            <div class="wizard-circle"><span>2</span></div>
+                                            <p><strong>Line Items</strong></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="wizard-step" id="step-indicator-3">
+                                            <div class="wizard-circle"><span>3</span></div>
+                                            <p><strong>Delivery & Terms</strong></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="wizard-step" id="step-indicator-4">
+                                            <div class="wizard-circle"><span>4</span></div>
+                                            <p><strong>Review & Submit</strong></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 5px; margin-top: 10px;">
+                                    <div class="progress-bar progress-bar-primary" id="wizard-progress" style="width: 25%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @using (Html.BeginForm("CreateFromWizard", "PurchaseOrder", FormMethod.Post, new { @id = "po-wizard-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <!-- Step 1: Vendor Selection -->
+                        <div class="wizard-page" id="step-1">
+                            <h4><span class="glyphicon glyphicon-globe"></span> Step 1: Select Vendor</h4>
+                            <hr />
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Vendor <span class="text-danger">*</span></label>
+                                        @Html.DropDownList("VendorId", ViewBag.Vendors as SelectList, "-- Select Vendor --", new { @class = "form-control", @id = "vendor-select", required = "required" })
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Plant <span class="text-danger">*</span></label>
+                                        @Html.DropDownList("PlantId", ViewBag.Plants as SelectList, "-- Select Plant --", new { @class = "form-control", required = "required" })
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Priority</label>
+                                        <select class="form-control" name="Priority" id="po-priority">
+                                            <option value="Low">Low</option>
+                                            <option value="Medium" selected>Medium</option>
+                                            <option value="High">High</option>
+                                            <option value="Critical">Critical</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <!-- Vendor Details Preview -->
+                                    <div class="panel panel-info" id="vendor-preview" style="display: none;">
+                                        <div class="panel-heading"><h5 class="panel-title">Vendor Details</h5></div>
+                                        <div class="panel-body">
+                                            <dl class="dl-horizontal" style="margin-bottom: 0;">
+                                                <dt>Company</dt><dd id="vp-company">-</dd>
+                                                <dt>Contact</dt><dd id="vp-contact">-</dd>
+                                                <dt>Phone</dt><dd id="vp-phone">-</dd>
+                                                <dt>Email</dt><dd id="vp-email">-</dd>
+                                                <dt>Payment Terms</dt><dd id="vp-terms">-</dd>
+                                                <dt>Rating</dt><dd id="vp-rating">-</dd>
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Line Items -->
+                        <div class="wizard-page" id="step-2" style="display: none;">
+                            <h4><span class="glyphicon glyphicon-list"></span> Step 2: Add Line Items</h4>
+                            <hr />
+                            <div class="row" style="margin-bottom: 15px;">
+                                <div class="col-md-12">
+                                    <button type="button" class="btn btn-success btn-sm" id="add-line-item">
+                                        <span class="glyphicon glyphicon-plus"></span> Add Item
+                                    </button>
+                                    <button type="button" class="btn btn-info btn-sm" id="add-from-catalog">
+                                        <span class="glyphicon glyphicon-search"></span> Add from Parts Catalog
+                                    </button>
+                                </div>
+                            </div>
+                            <table class="table table-bordered table-condensed" id="line-items-table">
+                                <thead>
+                                    <tr>
+                                        <th width="5%">#</th>
+                                        <th width="30%">Part/Description</th>
+                                        <th width="10%">Qty</th>
+                                        <th width="15%">Unit Price</th>
+                                        <th width="10%">Discount %</th>
+                                        <th width="15%">Line Total</th>
+                                        <th width="15%">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="line-items-body">
+                                    <tr id="empty-row">
+                                        <td colspan="7" class="text-center text-muted">
+                                            <em>No items added. Click "Add Item" to begin.</em>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="active">
+                                        <th colspan="5" class="text-right">Subtotal:</th>
+                                        <th id="po-subtotal">$0.00</th>
+                                        <th></th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5" class="text-right">Tax (8%):</th>
+                                        <th id="po-tax">$0.00</th>
+                                        <th></th>
+                                    </tr>
+                                    <tr class="success">
+                                        <th colspan="5" class="text-right"><strong>Total:</strong></th>
+                                        <th id="po-total"><strong>$0.00</strong></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Step 3: Delivery & Terms -->
+                        <div class="wizard-page" id="step-3" style="display: none;">
+                            <h4><span class="glyphicon glyphicon-plane"></span> Step 3: Delivery & Payment Terms</h4>
+                            <hr />
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>Delivery Information</h5>
+                                    <div class="form-group">
+                                        <label>Expected Delivery Date</label>
+                                        <input type="date" class="form-control" name="ExpectedDeliveryDate" id="delivery-date" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Shipping Method</label>
+                                        <select class="form-control" name="ShippingMethod">
+                                            <option value="Standard">Standard Shipping</option>
+                                            <option value="Express">Express Shipping</option>
+                                            <option value="Overnight">Overnight</option>
+                                            <option value="Pickup">Vendor Pickup</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Shipping Address</label>
+                                        <textarea class="form-control" name="ShippingAddress" rows="3" placeholder="Delivery address..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Payment Terms</h5>
+                                    <div class="form-group">
+                                        <label>Payment Terms</label>
+                                        <select class="form-control" name="PaymentTerms">
+                                            <option value="Net 15">Net 15</option>
+                                            <option value="Net 30" selected>Net 30</option>
+                                            <option value="Net 45">Net 45</option>
+                                            <option value="Net 60">Net 60</option>
+                                            <option value="COD">Cash on Delivery</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Shipping Cost</label>
+                                        <div class="input-group">
+                                            <span class="input-group-addon">$</span>
+                                            <input type="number" class="form-control" name="ShippingCost" step="0.01" value="0" id="shipping-cost" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Notes / Special Instructions</label>
+                                        <textarea class="form-control" name="Notes" rows="3" placeholder="Any special instructions for this order..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Review & Submit -->
+                        <div class="wizard-page" id="step-4" style="display: none;">
+                            <h4><span class="glyphicon glyphicon-check"></span> Step 4: Review & Submit</h4>
+                            <hr />
+                            <div class="alert alert-info">
+                                <span class="glyphicon glyphicon-info-sign"></span>
+                                Please review all details before submitting. Once submitted, the PO will be sent for approval.
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading"><strong>Order Summary</strong></div>
+                                        <div class="panel-body">
+                                            <dl class="dl-horizontal" id="review-summary">
+                                                <dt>Vendor</dt><dd id="review-vendor">-</dd>
+                                                <dt>Plant</dt><dd id="review-plant">-</dd>
+                                                <dt>Priority</dt><dd id="review-priority">-</dd>
+                                                <dt>Line Items</dt><dd id="review-items">0</dd>
+                                                <dt>Delivery Date</dt><dd id="review-delivery">-</dd>
+                                                <dt>Payment Terms</dt><dd id="review-terms">-</dd>
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="panel panel-success">
+                                        <div class="panel-heading"><strong>Cost Summary</strong></div>
+                                        <div class="panel-body">
+                                            <table class="table table-condensed" style="margin-bottom: 0;">
+                                                <tr><td>Subtotal</td><td class="text-right" id="review-subtotal">$0.00</td></tr>
+                                                <tr><td>Tax</td><td class="text-right" id="review-tax">$0.00</td></tr>
+                                                <tr><td>Shipping</td><td class="text-right" id="review-shipping">$0.00</td></tr>
+                                                <tr class="success"><td><strong>Total</strong></td><td class="text-right"><strong id="review-total">$0.00</strong></td></tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading"><strong>Line Items</strong></div>
+                                        <table class="table table-condensed table-striped" id="review-items-table">
+                                            <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <hr />
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-default" id="btn-prev" style="display: none;">
+                                    <span class="glyphicon glyphicon-arrow-left"></span> Previous
+                                </button>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <button type="button" class="btn btn-primary" id="btn-next">
+                                    Next <span class="glyphicon glyphicon-arrow-right"></span>
+                                </button>
+                                <button type="submit" class="btn btn-success btn-lg" id="btn-submit" style="display: none;">
+                                    <span class="glyphicon glyphicon-ok"></span> Submit Purchase Order
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .wizard-circle { width: 40px; height: 40px; border-radius: 50%; background: #e0e0e0; margin: 0 auto 5px; line-height: 40px; font-size: 18px; font-weight: bold; color: #fff; }
+    .wizard-step.active .wizard-circle { background: #337ab7; }
+    .wizard-step.completed .wizard-circle { background: #5cb85c; }
+</style>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            var currentStep = 1;
+            var totalSteps = 4;
+            var lineItemCount = 0;
+
+            // Next button
+            $('#btn-next').click(function() {
+                if (validateStep(currentStep)) {
+                    $('#step-' + currentStep).hide();
+                    currentStep++;
+                    $('#step-' + currentStep).show();
+                    updateNavigation();
+                    if (currentStep === 4) populateReview();
+                }
+            });
+
+            // Previous button
+            $('#btn-prev').click(function() {
+                $('#step-' + currentStep).hide();
+                currentStep--;
+                $('#step-' + currentStep).show();
+                updateNavigation();
+            });
+
+            function updateNavigation() {
+                $('#btn-prev').toggle(currentStep > 1);
+                $('#btn-next').toggle(currentStep < totalSteps);
+                $('#btn-submit').toggle(currentStep === totalSteps);
+                $('#wizard-progress').css('width', (currentStep / totalSteps * 100) + '%');
+                for (var i = 1; i <= totalSteps; i++) {
+                    var indicator = $('#step-indicator-' + i);
+                    indicator.removeClass('active completed');
+                    if (i < currentStep) indicator.addClass('completed');
+                    else if (i === currentStep) indicator.addClass('active');
+                }
+            }
+
+            function validateStep(step) {
+                if (step === 1) {
+                    if (!$('#vendor-select').val()) { alert('Please select a vendor.'); return false; }
+                }
+                if (step === 2) {
+                    if (lineItemCount === 0) { alert('Please add at least one line item.'); return false; }
+                }
+                return true;
+            }
+
+            // Add line item
+            $('#add-line-item').click(function() {
+                lineItemCount++;
+                $('#empty-row').hide();
+                var row = '<tr id="item-' + lineItemCount + '">' +
+                    '<td>' + lineItemCount + '</td>' +
+                    '<td><input type="text" class="form-control input-sm" name="Items[' + (lineItemCount-1) + '].Description" placeholder="Part/Description" required /></td>' +
+                    '<td><input type="number" class="form-control input-sm item-qty" name="Items[' + (lineItemCount-1) + '].Quantity" value="1" min="1" /></td>' +
+                    '<td><input type="number" class="form-control input-sm item-price" name="Items[' + (lineItemCount-1) + '].UnitPrice" step="0.01" value="0" /></td>' +
+                    '<td><input type="number" class="form-control input-sm item-discount" name="Items[' + (lineItemCount-1) + '].Discount" step="0.1" value="0" /></td>' +
+                    '<td class="item-total">$0.00</td>' +
+                    '<td><button type="button" class="btn btn-danger btn-xs remove-item" data-row="' + lineItemCount + '"><span class="glyphicon glyphicon-trash"></span></button></td>' +
+                    '</tr>';
+                $('#line-items-body').append(row);
+                recalculate();
+            });
+
+            // Remove line item
+            $(document).on('click', '.remove-item', function() {
+                $(this).closest('tr').remove();
+                lineItemCount--;
+                if (lineItemCount === 0) $('#empty-row').show();
+                recalculate();
+            });
+
+            // Recalculate totals on input change
+            $(document).on('change keyup', '.item-qty, .item-price, .item-discount', function() {
+                recalculate();
+            });
+
+            function recalculate() {
+                var subtotal = 0;
+                $('#line-items-body tr:not(#empty-row)').each(function() {
+                    var qty = parseFloat($(this).find('.item-qty').val()) || 0;
+                    var price = parseFloat($(this).find('.item-price').val()) || 0;
+                    var discount = parseFloat($(this).find('.item-discount').val()) || 0;
+                    var lineTotal = qty * price * (1 - discount / 100);
+                    $(this).find('.item-total').text('$' + lineTotal.toFixed(2));
+                    subtotal += lineTotal;
+                });
+                var tax = subtotal * 0.08;
+                var total = subtotal + tax;
+                $('#po-subtotal').text('$' + subtotal.toFixed(2));
+                $('#po-tax').text('$' + tax.toFixed(2));
+                $('#po-total').html('<strong>$' + total.toFixed(2) + '</strong>');
+            }
+
+            function populateReview() {
+                $('#review-vendor').text($('#vendor-select option:selected').text());
+                $('#review-priority').text($('#po-priority').val());
+                $('#review-items').text(lineItemCount);
+                $('#review-delivery').text($('#delivery-date').val() || 'Not specified');
+                $('#review-subtotal').text($('#po-subtotal').text());
+                $('#review-tax').text($('#po-tax').text());
+                $('#review-shipping').text('$' + (parseFloat($('#shipping-cost').val()) || 0).toFixed(2));
+                var total = parseFloat($('#po-subtotal').text().replace('$','')) + parseFloat($('#po-tax').text().replace('$','')) + (parseFloat($('#shipping-cost').val()) || 0);
+                $('#review-total').text('$' + total.toFixed(2));
+            }
+
+            // Vendor preview
+            $('#vendor-select').change(function() {
+                var vendorId = $(this).val();
+                if (vendorId) {
+                    $('#vendor-preview').show();
+                    $('#vp-company').text($(this).find('option:selected').text());
+                    // Would load vendor details via AJAX
+                } else {
+                    $('#vendor-preview').hide();
+                }
+            });
+        });
+    </script>
+}

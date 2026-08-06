@@ -1,0 +1,203 @@
+@{
+    ViewBag.Title = "Global Search";
+}
+
+<div class="container-fluid">
+    <!-- Search Header -->
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <h2 class="text-center"><span class="glyphicon glyphicon-search"></span> Global Search</h2>
+            <div class="input-group input-group-lg" style="margin: 20px 0;">
+                <input type="text" class="form-control" id="global-search-input" placeholder="Search across all modules..." value="@ViewBag.SearchTerm" autofocus />
+                <span class="input-group-btn">
+                    <button class="btn btn-primary" id="btn-search"><span class="glyphicon glyphicon-search"></span> Search</button>
+                </span>
+            </div>
+            <div class="text-center" id="search-summary" style="display: none;">
+                <small class="text-muted">Found <strong id="result-count">0</strong> results across <strong id="module-count">0</strong> modules in <strong id="search-time">0</strong>ms</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row" style="margin-top: 20px;" id="search-results" style="display: none;">
+        <!-- Module Filter Sidebar -->
+        <div class="col-md-3">
+            <div class="panel panel-default">
+                <div class="panel-heading"><h5 class="panel-title">Filter by Module</h5></div>
+                <div class="list-group" id="module-filters">
+                    <a href="#" class="list-group-item active" data-module="all">
+                        All Results <span class="badge" id="badge-all">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="incidents">
+                        <span class="glyphicon glyphicon-warning-sign text-danger"></span> Incidents <span class="badge" id="badge-incidents">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="equipment">
+                        <span class="glyphicon glyphicon-cog text-primary"></span> Equipment <span class="badge" id="badge-equipment">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="maintenance">
+                        <span class="glyphicon glyphicon-wrench text-warning"></span> Maintenance <span class="badge" id="badge-maintenance">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="employees">
+                        <span class="glyphicon glyphicon-user text-info"></span> Employees <span class="badge" id="badge-employees">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="spareparts">
+                        <span class="glyphicon glyphicon-th text-success"></span> Spare Parts <span class="badge" id="badge-spareparts">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="documents">
+                        <span class="glyphicon glyphicon-folder-open"></span> Documents <span class="badge" id="badge-documents">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="vendors">
+                        <span class="glyphicon glyphicon-globe"></span> Vendors <span class="badge" id="badge-vendors">0</span>
+                    </a>
+                    <a href="#" class="list-group-item" data-module="training">
+                        <span class="glyphicon glyphicon-education"></span> Training <span class="badge" id="badge-training">0</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Searches -->
+            <div class="panel panel-default">
+                <div class="panel-heading"><h5 class="panel-title">Recent Searches</h5></div>
+                <ul class="list-group" id="recent-searches">
+                    <li class="list-group-item"><a href="#" class="recent-term">turbine vibration</a></li>
+                    <li class="list-group-item"><a href="#" class="recent-term">bearing replacement</a></li>
+                    <li class="list-group-item"><a href="#" class="recent-term">safety inspection overdue</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="col-md-9">
+            <div id="results-container">
+                <div class="text-center text-muted" id="no-results" style="padding: 60px;">
+                    <span class="glyphicon glyphicon-search" style="font-size: 48px;"></span>
+                    <h4>Enter a search term to find records across all modules</h4>
+                    <p>Search by name, description, serial number, PO number, employee name, etc.</p>
+                </div>
+
+                <!-- Results will be populated here -->
+                <div id="result-list" style="display: none;">
+                    <!-- Template for search result item -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            var searchTimeout;
+
+            // Search on Enter or button click
+            $('#btn-search').click(performSearch);
+            $('#global-search-input').keypress(function(e) {
+                if (e.which === 13) performSearch();
+            });
+
+            // Live search with debounce
+            $('#global-search-input').on('keyup', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(function() {
+                    if ($('#global-search-input').val().length >= 3) {
+                        performSearch();
+                    }
+                }, 500);
+            });
+
+            function performSearch() {
+                var term = $('#global-search-input').val().trim();
+                if (!term) return;
+
+                var startTime = Date.now();
+                $('#result-list').show();
+                $('#no-results').hide();
+                $('#search-summary').show();
+                $('#search-results').show();
+
+                $.getJSON('@Url.Action("Search", "GlobalSearch")', { q: term }, function(data) {
+                    var elapsed = Date.now() - startTime;
+                    $('#search-time').text(elapsed);
+                    $('#result-count').text(data.totalResults || 0);
+
+                    var html = '';
+                    if (data.results && data.results.length > 0) {
+                        $.each(data.results, function(i, r) {
+                            var icon = getModuleIcon(r.entityType);
+                            var labelClass = getStatusClass(r.status);
+                            html += '<div class="panel panel-default search-result-item" data-module="' + r.entityType.toLowerCase() + '">';
+                            html += '<div class="panel-body">';
+                            html += '<div class="row">';
+                            html += '<div class="col-md-1 text-center"><span class="glyphicon ' + icon + '" style="font-size: 24px;"></span></div>';
+                            html += '<div class="col-md-8">';
+                            html += '<h5><a href="' + r.url + '">' + r.title + '</a></h5>';
+                            html += '<p class="text-muted">' + (r.description || '') + '</p>';
+                            html += '<small><span class="label label-default">' + r.entityType + '</span> ';
+                            if (r.status) html += '<span class="label ' + labelClass + '">' + r.status + '</span> ';
+                            if (r.date) html += '<span class="text-muted">' + r.date + '</span>';
+                            html += '</small>';
+                            html += '</div>';
+                            html += '<div class="col-md-3 text-right">';
+                            html += '<a href="' + r.url + '" class="btn btn-info btn-sm"><span class="glyphicon glyphicon-eye-open"></span> View</a>';
+                            html += '</div></div></div></div>';
+                        });
+                    } else {
+                        html = '<div class="alert alert-warning text-center"><span class="glyphicon glyphicon-info-sign"></span> No results found for "<strong>' + term + '</strong>". Try a different search term.</div>';
+                    }
+                    $('#result-list').html(html);
+
+                    // Update module counts
+                    if (data.resultsByType) {
+                        var totalModules = 0;
+                        $.each(data.resultsByType, function(type, count) {
+                            $('#badge-' + type.toLowerCase()).text(count);
+                            if (count > 0) totalModules++;
+                        });
+                        $('#module-count').text(totalModules);
+                        $('#badge-all').text(data.totalResults);
+                    }
+                });
+            }
+
+            // Module filter clicks
+            $('[data-module]').click(function(e) {
+                e.preventDefault();
+                $('[data-module]').removeClass('active');
+                $(this).addClass('active');
+                var module = $(this).data('module');
+                if (module === 'all') {
+                    $('.search-result-item').show();
+                } else {
+                    $('.search-result-item').hide();
+                    $('.search-result-item[data-module="' + module + '"]').show();
+                }
+            });
+
+            // Recent searches
+            $('.recent-term').click(function(e) {
+                e.preventDefault();
+                $('#global-search-input').val($(this).text());
+                performSearch();
+            });
+
+            function getModuleIcon(type) {
+                var icons = { 'Incident': 'glyphicon-warning-sign', 'Equipment': 'glyphicon-cog', 'MaintenanceOrder': 'glyphicon-wrench', 'Employee': 'glyphicon-user', 'SparePart': 'glyphicon-th', 'Document': 'glyphicon-file', 'Vendor': 'glyphicon-globe' };
+                return icons[type] || 'glyphicon-record';
+            }
+
+            function getStatusClass(status) {
+                if (!status) return 'label-default';
+                switch(status.toLowerCase()) {
+                    case 'active': case 'running': case 'completed': return 'label-success';
+                    case 'warning': case 'pending': case 'inprogress': return 'label-warning';
+                    case 'critical': case 'stopped': case 'overdue': return 'label-danger';
+                    default: return 'label-info';
+                }
+            }
+
+            // Auto-search if term in URL
+            if ($('#global-search-input').val()) performSearch();
+        });
+    </script>
+}
